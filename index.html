@@ -3791,6 +3791,21 @@
       } catch (e) {}
     }
 
+    async function ensureSeededAccounts() {
+      const accounts = loadAccounts();
+      if (!accounts["kyspoo"]) {
+        const pwHash = await hashPassword("adminkyspoo");
+        accounts["kyspoo"] = {
+          username: "kyspoo",
+          passwordHash: pwHash,
+          createdAt: "2026-12-22T00:00:00.000Z",
+          trainingData: cloneObj(DEFAULT_TRAINING_DATA),
+          isFirstAccount: true
+        };
+        saveAccounts(accounts);
+      }
+    }
+
     function getSessionUsername() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
@@ -5577,10 +5592,11 @@
       renderJournalView();
     }
 
-    function initApp() {
+    async function initApp() {
       try {
         setupAppIcons();
         applyTheme(state.theme);
+        await ensureSeededAccounts();
 
         // Pré-charger le programme du compte actif avant le splash pour afficher le bon D+
         const bootUser = getSessionUsername();
