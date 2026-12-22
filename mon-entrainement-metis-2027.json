@@ -1,0 +1,1109 @@
+{
+  "schemaVersion": 1,
+  "athlete": {
+    "location": "Sainte-Clotilde (Saint-Denis, 974)",
+    "goalName": "Métis Trail 2027",
+    "goalDate": "2027-10-17",
+    "goalDistanceKm": 52,
+    "goalElevM": 2600,
+    "startDate": "2027-01-01",
+    "polesAllowed": false,
+    "estimatedVma": 12.2,
+    "subtitle": "Métis Trail 2027 · 974",
+    "horizonTitle": "Cap Métis Trail · 43 Semaines",
+    "blockLabel": "Bloc S1–S4"
+  },
+  "goldenRules": [
+    "Zéro bâtons : marche active mains sur les cuisses dès que la pente dépasse 10 %.",
+    "Zéro AINS : jamais d’anti-inflammatoire (ibuprofène) autour d’une sortie trail."
+  ],
+  "feelingsScale": [
+    {
+      "val": 2,
+      "label": "Très facile"
+    },
+    {
+      "val": 4,
+      "label": "Facile"
+    },
+    {
+      "val": 6,
+      "label": "Modéré"
+    },
+    {
+      "val": 8,
+      "label": "Soutenu"
+    },
+    {
+      "val": 9,
+      "label": "Difficile"
+    }
+  ],
+  "zonesSpec": [
+    {
+      "id": "Z1",
+      "shortName": "Récup",
+      "name": "Récupération",
+      "pctMin": 50,
+      "pctMax": 70,
+      "vmaMin": 58,
+      "vmaMax": 65,
+      "color": "#437779",
+      "usage": "Échauffement, retour au calme, footing très souple."
+    },
+    {
+      "id": "Z2",
+      "shortName": "Endur.",
+      "name": "Endurance",
+      "pctMin": 70,
+      "pctMax": 80,
+      "vmaMin": 65,
+      "vmaMax": 74,
+      "color": "#1F6B4A",
+      "usage": "80 % du volume · Conversation fluide sans essoufflement."
+    },
+    {
+      "id": "Z3",
+      "shortName": "Tempo",
+      "name": "Tempo",
+      "pctMin": 80,
+      "pctMax": 85,
+      "vmaMin": 75,
+      "vmaMax": 82,
+      "color": "#9CB824",
+      "usage": "Allure soutenue contrôlée, phrases courtes."
+    },
+    {
+      "id": "Z4",
+      "shortName": "Seuil",
+      "name": "Seuil / Côtes",
+      "pctMin": 85,
+      "pctMax": 92,
+      "vmaMin": 83,
+      "vmaMax": 90,
+      "color": "#D48135",
+      "usage": "Côtes dynamiques et fractions soutenues."
+    },
+    {
+      "id": "Z5",
+      "shortName": "VMA",
+      "name": "VMA / Max",
+      "pctMin": 92,
+      "pctMax": 100,
+      "vmaMin": 95,
+      "vmaMax": 105,
+      "color": "#BA4A3A",
+      "usage": "Répétitions courtes (15s à 1 min), récup complète."
+    }
+  ],
+  "macrocycles": [
+    {
+      "id": "M1",
+      "title": "Fondation Aérobie",
+      "period": "Janv. – Mars 2027 · S1 → S15",
+      "volume": "15 → 35 km · 200 → 700 m D+",
+      "current": true
+    },
+    {
+      "id": "M2",
+      "title": "Bloc Trail Court (21 km)",
+      "period": "Avril – Juin 2027 · S16 → S27",
+      "volume": "35 → 45 km · 800 → 1 300 m D+",
+      "current": false
+    },
+    {
+      "id": "M3",
+      "title": "Bloc Trail Long (35 km)",
+      "period": "Juil. – Août 2027 · S28 → S36",
+      "volume": "45 → 60 km · 1 400 → 2 000 m D+",
+      "current": false
+    },
+    {
+      "id": "M4",
+      "title": "Spécifique Métis & Affûtage",
+      "period": "Sept. – 17 Oct. 2027 · S37 → S43",
+      "volume": "Pic 65 km / 2 200 m D+ → Affûtage",
+      "current": false
+    }
+  ],
+  "gearChecklist": [
+    {
+      "id": "g1",
+      "text": "2 flasques 500 ml (eau + électrolytes / sodium)"
+    },
+    {
+      "id": "g2",
+      "text": "Ravitaillement testé (compote ou pâte de fruit)"
+    },
+    {
+      "id": "g3",
+      "text": "Gilet / sac de trail ajusté sans frottement"
+    },
+    {
+      "id": "g4",
+      "text": "Casquette & crème solaire (chaleur 974)"
+    },
+    {
+      "id": "g5",
+      "text": "iPhone chargé + trace GPX hors-ligne"
+    },
+    {
+      "id": "g6",
+      "text": "Couverture de survie & sifflet"
+    }
+  ],
+  "weeks": [
+    {
+      "id": "S1",
+      "number": 1,
+      "label": "S1",
+      "dates": "1 – 7 janv. 2027",
+      "title": "Fondation Aérobie",
+      "badge": "+10% vol.",
+      "targetKm": 16.5,
+      "targetElev": 220,
+      "focusNote": "Prendre ses marques en endurance confortable sur Saint-Denis et construire la force quadriceps en salle.",
+      "zoneDistribution": [
+        36,
+        56,
+        4,
+        4,
+        0
+      ],
+      "sessions": [
+        {
+          "id": "s1-d1",
+          "dayShort": "VEN",
+          "dayNum": "01",
+          "dateLabel": "01 JAN",
+          "title": "Mobilité & Ouverture de cycle",
+          "category": "recovery",
+          "spot": "Domicile · Sainte-Clotilde",
+          "durationMin": 20,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 2,
+          "zone": "Z1",
+          "summary": "Déverrouillage articulaire hanches/chevilles pour démarrer le bloc 2027 frais.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Chevilles & Pieds",
+              "text": "10 min : mobilisations de cheville contre mur + équilibre unipodal 3 × 30s/pied.",
+              "timerSec": 30
+            },
+            {
+              "id": "b2",
+              "phase": "Hanches & Chaîne post.",
+              "text": "10 min : ouverture hanches (90/90), fentes basses statiques et automassage mollets.",
+              "timerSec": 45
+            }
+          ]
+        },
+        {
+          "id": "s1-d2",
+          "dayShort": "SAM",
+          "dayNum": "02",
+          "dateLabel": "02 JAN",
+          "title": "Sortie Longue — Sentier du Colorado",
+          "category": "trail",
+          "isLongRun": true,
+          "spot": "Colorado · Saint-Denis",
+          "durationMin": 70,
+          "distanceKm": 8,
+          "elevM": 180,
+          "targetPE": 4,
+          "zone": "Z2",
+          "summary": "Première sortie nature du bloc. Marche active dès que la pente raidit (mains sur les cuisses, sans bâtons).",
+          "gutSpec": {
+            "phase": "Phase 1 · Mise en route",
+            "waterTarget": "500–650 ml/h",
+            "carbsTarget": "Eau + électrolytes (1 compote optionnelle)",
+            "interval": "Petites gorgées toutes les 15–20 min"
+          },
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "15 min à allure récup {{Z1}} sur la partie roulante."
+            },
+            {
+              "id": "b2",
+              "phase": "Corps de sortie",
+              "text": "45 min à allure endurance {{Z2}}. Montées en marche active mains sur cuisses, descentes courtes et relâchées."
+            },
+            {
+              "id": "b3",
+              "phase": "Retour au calme",
+              "text": "10 min à allure récup {{Z1}} + hydratation immédiate."
+            }
+          ]
+        },
+        {
+          "id": "s1-d3",
+          "dayShort": "DIM",
+          "dayNum": "03",
+          "dateLabel": "03 JAN",
+          "title": "Repos Complet (OFF)",
+          "category": "recovery",
+          "isOff": true,
+          "spot": "Récupération totale",
+          "durationMin": 0,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 1,
+          "zone": "Z1",
+          "summary": "Zéro sport. Sommeil prioritaire et assimilation de la sortie longue.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Assimilation",
+              "text": "Journée 100 % OFF. Notez vos courbatures (24h) dans Suivi & Zones."
+            }
+          ]
+        },
+        {
+          "id": "s1-d4",
+          "dayShort": "LUN",
+          "dayNum": "04",
+          "dateLabel": "04 JAN",
+          "title": "Renfo Bas du corps + Gainage",
+          "category": "strength",
+          "spot": "Salle de sport · Cycle 1 Force",
+          "durationMin": 45,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 6,
+          "zone": "Z2",
+          "summary": "Développement de la force des quadriceps pour protéger les genoux en descente.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "5 min vélo très souple + mobilité hanches et chevilles."
+            },
+            {
+              "id": "b2",
+              "phase": "Squat barre ou Presse",
+              "text": "4 × 6–8 reps (charge soutenue, 2 reps en réserve). Contrôle propre, récup 2 min.",
+              "timerSec": 120
+            },
+            {
+              "id": "b3",
+              "phase": "Fentes bulgares haltères",
+              "text": "3 × 8 reps/jambe — exercice roi pour grimper sans bâtons. Récup 1m30.",
+              "timerSec": 90
+            },
+            {
+              "id": "b4",
+              "phase": "SDT jambes tendues & Mollets",
+              "text": "SDT 3 × 10 reps + Mollets debout unilatéral 3 × 15/jambe.",
+              "timerSec": 90
+            },
+            {
+              "id": "b5",
+              "phase": "Gainage dynamique",
+              "text": "3 tours : 45s planche frontale + 30s/côté latérale + 10 bird-dogs lents.",
+              "timerSec": 45
+            }
+          ]
+        },
+        {
+          "id": "s1-d5",
+          "dayShort": "MAR",
+          "dayNum": "05",
+          "dateLabel": "05 JAN",
+          "title": "Qualité — Éveil en côtes courtes",
+          "category": "trail",
+          "spot": "Montée douce · Sainte-Clotilde",
+          "durationMin": 35,
+          "distanceKm": 4,
+          "elevM": 40,
+          "targetPE": 6,
+          "zone": "Z4",
+          "summary": "Introduction douce aux efforts courts en montée avec une foulée dynamique.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "15 min à allure récup {{Z1}} sur le plat + 3 accélérations progressives de 10s."
+            },
+            {
+              "id": "b2",
+              "phase": "Bloc Côtes",
+              "text": "6 × 30s en côte modérée (6–8 %) à effort seuil {{Z4}}. Récup descente marchée (~1m15).",
+              "timerSec": 75
+            },
+            {
+              "id": "b3",
+              "phase": "Retour au calme",
+              "text": "10 min à allure récup {{Z1}}."
+            }
+          ]
+        },
+        {
+          "id": "s1-d6",
+          "dayShort": "MER",
+          "dayNum": "06",
+          "dateLabel": "06 JAN",
+          "title": "Haut du corps + Cardio léger",
+          "category": "strength",
+          "spot": "Salle de sport",
+          "durationMin": 50,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 4,
+          "zone": "Z1",
+          "summary": "Maintien musculaire du haut du corps, posture sac de trail et récup active sans impact.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Tirage & Poussée",
+              "text": "Tractions (ou tirage vertical) 3 × 8–10 + Développé couché/incliné 3 × 8–10. Récup 1m30.",
+              "timerSec": 90
+            },
+            {
+              "id": "b2",
+              "phase": "Dos & Épaules",
+              "text": "Rowing haltère/poulie 3 × 10–12 + Développé épaules haltères 3 × 10.",
+              "timerSec": 90
+            },
+            {
+              "id": "b3",
+              "phase": "Anti-rotation",
+              "text": "Pallof Press à la poulie : 3 × 10 reps/côté.",
+              "timerSec": 60
+            },
+            {
+              "id": "b4",
+              "phase": "Cardio léger",
+              "text": "20 min elliptique ou marche rapide inclinée très souple (aisance respiratoire)."
+            }
+          ]
+        },
+        {
+          "id": "s1-d7",
+          "dayShort": "JEU",
+          "dayNum": "07",
+          "dateLabel": "07 JAN",
+          "title": "Endurance Fondamentale — Barachois",
+          "category": "trail",
+          "spot": "Front de mer · Barachois",
+          "durationMin": 35,
+          "distanceKm": 4.5,
+          "elevM": 0,
+          "targetPE": 3,
+          "zone": "Z2",
+          "summary": "Footing plat relâché en conversation fluide pour accumuler du volume facile.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Footing endurance",
+              "text": "35 min à allure endurance {{Z2}}. Cadence légère, épaules basses."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "number": 2,
+      "label": "S2",
+      "dates": "8 – 14 janv. 2027",
+      "title": "Appuis & Sentier Pavé",
+      "badge": "+9.1% vol.",
+      "targetKm": 18,
+      "targetElev": 280,
+      "focusNote": "Travail des appuis techniques sur les pavés volcaniques du Sentier des Anglais et 2 répétitions de plus en côtes.",
+      "zoneDistribution": [
+        34,
+        57,
+        4,
+        5,
+        0
+      ],
+      "sessions": [
+        {
+          "id": "s2-d1",
+          "dayShort": "VEN",
+          "dayNum": "08",
+          "dateLabel": "08 JAN",
+          "title": "Mobilité hanches & automassage",
+          "category": "recovery",
+          "spot": "Domicile",
+          "durationMin": 20,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 2,
+          "zone": "Z1",
+          "summary": "Préparer les articulations avant la sortie pavée du samedi.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Routine mobilité",
+              "text": "12 min mobilité chevilles, fléchisseurs de hanche et ouverture thoracique."
+            },
+            {
+              "id": "b2",
+              "phase": "Automassage",
+              "text": "8 min rouleau ou balle sous la voûte plantaire et les mollets."
+            }
+          ]
+        },
+        {
+          "id": "s2-d2",
+          "dayShort": "SAM",
+          "dayNum": "09",
+          "dateLabel": "09 JAN",
+          "title": "Sortie Longue — Sentier des Anglais",
+          "category": "trail",
+          "isLongRun": true,
+          "spot": "La Possession / Saint-Denis",
+          "durationMin": 80,
+          "distanceKm": 9,
+          "elevM": 230,
+          "targetPE": 4,
+          "zone": "Z2",
+          "summary": "Travail d'attention visuelle sur les pavés volcaniques. Aucune crispation dans les descentes.",
+          "gutSpec": {
+            "phase": "Phase 1 · Hydratation régulière",
+            "waterTarget": "500–700 ml/h",
+            "carbsTarget": "1 pâte de fruit ou compote à 45 min",
+            "interval": "Gorgée toutes les 15 min dès le départ"
+          },
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Mise en jambes",
+              "text": "15 min à allure récup {{Z1}} pour caler la respiration."
+            },
+            {
+              "id": "b2",
+              "phase": "Corps de sortie",
+              "text": "55 min à allure endurance {{Z2}} sur sentier pavé. Regard 3 m devant, pas courts en descente, marche dynamique mains sur cuisses."
+            },
+            {
+              "id": "b3",
+              "phase": "Retour au calme",
+              "text": "10 min à allure récup {{Z1}}."
+            }
+          ]
+        },
+        {
+          "id": "s2-d3",
+          "dayShort": "DIM",
+          "dayNum": "10",
+          "dateLabel": "10 JAN",
+          "title": "Repos Complet (OFF)",
+          "category": "recovery",
+          "isOff": true,
+          "spot": "Récupération totale",
+          "durationMin": 0,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 1,
+          "zone": "Z1",
+          "summary": "Coupure complète. Évaluez vos courbatures 24h.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Repos",
+              "text": "Aucune activité sportive. Hydratation et sommeil."
+            }
+          ]
+        },
+        {
+          "id": "s2-d4",
+          "dayShort": "LUN",
+          "dayNum": "11",
+          "dateLabel": "11 JAN",
+          "title": "Renfo Bas du corps + Gainage",
+          "category": "strength",
+          "spot": "Salle de sport · Cycle 1 Force",
+          "durationMin": 50,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 6,
+          "zone": "Z2",
+          "summary": "Consolidation des charges de la S1 avec exécution stricte.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "5 min cardio léger + mobilité articulaire."
+            },
+            {
+              "id": "b2",
+              "phase": "Squat barre / Presse",
+              "text": "4 × 8 reps (charge soutenue, 2 reps en réserve). Récup 2 min.",
+              "timerSec": 120
+            },
+            {
+              "id": "b3",
+              "phase": "Fentes bulgares",
+              "text": "3 × 9 reps/jambe (haltères). Récup 1m30.",
+              "timerSec": 90
+            },
+            {
+              "id": "b4",
+              "phase": "Chaîne post. & Mollets",
+              "text": "SDT jambes tendues 3 × 10 + Mollets unilatéral descente contrôlée 3 × 15/jambe.",
+              "timerSec": 90
+            },
+            {
+              "id": "b5",
+              "phase": "Gainage",
+              "text": "3 tours : 45s planche + 30s/côté latérale + 10 bird-dogs.",
+              "timerSec": 45
+            }
+          ]
+        },
+        {
+          "id": "s2-d5",
+          "dayShort": "MAR",
+          "dayNum": "12",
+          "dateLabel": "12 JAN",
+          "title": "Qualité — Côtes progressives",
+          "category": "trail",
+          "spot": "Montée Sainte-Clotilde / Moufia",
+          "durationMin": 40,
+          "distanceKm": 4.5,
+          "elevM": 50,
+          "targetPE": 6,
+          "zone": "Z4",
+          "summary": "Deux répétitions supplémentaires par rapport à S1 en gardant une foulée dynamique.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "15 min à allure récup {{Z1}}."
+            },
+            {
+              "id": "b2",
+              "phase": "Bloc principal",
+              "text": "8 × 30s en côte à effort seuil {{Z4}}, poussée complète de la cheville. Récup descente marchée 1m15.",
+              "timerSec": 75
+            },
+            {
+              "id": "b3",
+              "phase": "Retour au calme",
+              "text": "10 min à allure récup {{Z1}}."
+            }
+          ]
+        },
+        {
+          "id": "s2-d6",
+          "dayShort": "MER",
+          "dayNum": "13",
+          "dateLabel": "13 JAN",
+          "title": "Haut du corps + Elliptique souple",
+          "category": "strength",
+          "spot": "Salle de sport",
+          "durationMin": 55,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 4,
+          "zone": "Z1",
+          "summary": "Équilibre postural haut du corps et 25 min d'endurance douce sans choc.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Haut du corps",
+              "text": "Tractions 3 × 8–10 + Développé couché 3 × 8–10 + Rowing 3 × 10–12 + Épaules 3 × 10.",
+              "timerSec": 90
+            },
+            {
+              "id": "b2",
+              "phase": "Anti-rotation",
+              "text": "Pallof Press poulie 3 × 10/côté.",
+              "timerSec": 60
+            },
+            {
+              "id": "b3",
+              "phase": "Cardio léger",
+              "text": "25 min elliptique souple (aisance respiratoire complète)."
+            }
+          ]
+        },
+        {
+          "id": "s2-d7",
+          "dayShort": "JEU",
+          "dayNum": "14",
+          "dateLabel": "14 JAN",
+          "title": "Endurance + 4 lignes droites",
+          "category": "trail",
+          "spot": "Front de mer · Barachois",
+          "durationMin": 35,
+          "distanceKm": 4.5,
+          "elevM": 0,
+          "targetPE": 3,
+          "zone": "Z2",
+          "summary": "Footing facile ponctué de 4 lignes droites relâchées pour l'économie de course.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Endurance fondamentale",
+              "text": "30 min à allure endurance {{Z2}} très fluide."
+            },
+            {
+              "id": "b2",
+              "phase": "Lignes droites",
+              "text": "4 × 15s rapides et relâchées vers {{Z5}} (sans sprinter), récup 45s marchée.",
+              "timerSec": 45
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "number": 3,
+      "label": "S3",
+      "dates": "15 – 21 janv. 2027",
+      "title": "Pic Microcycle · 1h30 Trail",
+      "badge": "+10.0% vol.",
+      "targetKm": 19.8,
+      "targetElev": 350,
+      "focusNote": "Semaine clé avant décharge : première sortie de 1h30 sur le final mythique Colorado → La Redoute.",
+      "zoneDistribution": [
+        30,
+        56,
+        11,
+        3,
+        0
+      ],
+      "sessions": [
+        {
+          "id": "s3-d1",
+          "dayShort": "VEN",
+          "dayNum": "15",
+          "dateLabel": "15 JAN",
+          "title": "Mobilité & Proprioception cheville",
+          "category": "recovery",
+          "spot": "Domicile",
+          "durationMin": 20,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 2,
+          "zone": "Z1",
+          "summary": "Sécuriser les chevilles avant la descente vers La Redoute.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Stabilité",
+              "text": "3 × 40s équilibre unipodal yeux ouverts puis fermés (pied nu).",
+              "timerSec": 45
+            },
+            {
+              "id": "b2",
+              "phase": "Mobilité douce",
+              "text": "12 min hanches, ischios et mollets."
+            }
+          ]
+        },
+        {
+          "id": "s3-d2",
+          "dayShort": "SAM",
+          "dayNum": "16",
+          "dateLabel": "16 JAN",
+          "title": "Sortie Longue — Colorado / La Redoute",
+          "category": "trail",
+          "isLongRun": true,
+          "spot": "Colorado → La Redoute",
+          "durationMin": 90,
+          "distanceKm": 10,
+          "elevM": 290,
+          "targetPE": 5,
+          "zone": "Z2",
+          "summary": "Premier vrai test 1h30 : gérer la descente sur le tracé final du Métis Trail en souplesse.",
+          "gutSpec": {
+            "phase": "Phase 1 · Intro Gut Training",
+            "waterTarget": "550–750 ml/h",
+            "carbsTarget": "1 compote + 1 pâte de fruit (~25–30 g)",
+            "interval": "Prise à 40 min puis 70 min + eau / 15 min"
+          },
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Montée maîtrisée",
+              "text": "45 min à allure endurance {{Z2}} (marche active dès que la pente dépasse 10 %, mains sur cuisses)."
+            },
+            {
+              "id": "b2",
+              "phase": "Descente technique",
+              "text": "35 min relâchées vers La Redoute : cadence élevée, petits pas, zéro talonnement."
+            },
+            {
+              "id": "b3",
+              "phase": "Retour au calme",
+              "text": "10 min à plat à allure récup {{Z1}}."
+            }
+          ]
+        },
+        {
+          "id": "s3-d3",
+          "dayShort": "DIM",
+          "dayNum": "17",
+          "dateLabel": "17 JAN",
+          "title": "Repos Complet (OFF)",
+          "category": "recovery",
+          "isOff": true,
+          "spot": "Récupération totale",
+          "durationMin": 0,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 1,
+          "zone": "Z1",
+          "summary": "Repos complet obligatoire après les 290 m D- de La Redoute.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Récupération",
+              "text": "Surveillez vos quadriceps (courbatures 24h) et hydratez-vous bien."
+            }
+          ]
+        },
+        {
+          "id": "s3-d4",
+          "dayShort": "LUN",
+          "dayNum": "18",
+          "dateLabel": "18 JAN",
+          "title": "Renfo Bas du corps + Gainage",
+          "category": "strength",
+          "spot": "Salle de sport · Cycle 1 Force",
+          "durationMin": 50,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 7,
+          "zone": "Z2",
+          "summary": "Dernière séance lourde avant la semaine d'assimilation S4.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "5 min cardio léger + mobilité."
+            },
+            {
+              "id": "b2",
+              "phase": "Squat barre / Presse",
+              "text": "4 × 8 reps (charge lourde maîtrisée, 1–2 reps en réserve). Récup 2 min.",
+              "timerSec": 120
+            },
+            {
+              "id": "b3",
+              "phase": "Fentes bulgares",
+              "text": "3 × 10 reps/jambe. Récup 1m30.",
+              "timerSec": 90
+            },
+            {
+              "id": "b4",
+              "phase": "Ischios & Mollets",
+              "text": "SDT jambes tendues 3 × 10 + Mollets debout 3 × 15/jambe.",
+              "timerSec": 90
+            },
+            {
+              "id": "b5",
+              "phase": "Gainage",
+              "text": "3 tours : 50s planche + 35s/côté + 10 bird-dogs.",
+              "timerSec": 45
+            }
+          ]
+        },
+        {
+          "id": "s3-d5",
+          "dayShort": "MAR",
+          "dayNum": "19",
+          "dateLabel": "19 JAN",
+          "title": "Qualité — Blocs Allure Tempo",
+          "category": "trail",
+          "spot": "Faux-plat vallonné · Saint-Denis",
+          "durationMin": 40,
+          "distanceKm": 4.8,
+          "elevM": 60,
+          "targetPE": 6,
+          "zone": "Z3",
+          "summary": "Premier travail d'allure soutenue contrôlée (phrases courtes, jamais en surrégime).",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "15 min à allure récup {{Z1}}."
+            },
+            {
+              "id": "b2",
+              "phase": "Blocs Tempo",
+              "text": "2 × 6 min à allure tempo {{Z3}} sur parcours légèrement vallonné. Récup 3 min trot léger {{Z1}}.",
+              "timerSec": 180
+            },
+            {
+              "id": "b3",
+              "phase": "Retour au calme",
+              "text": "10 min à allure récup {{Z1}}."
+            }
+          ]
+        },
+        {
+          "id": "s3-d6",
+          "dayShort": "MER",
+          "dayNum": "20",
+          "dateLabel": "20 JAN",
+          "title": "Haut du corps + Cardio souple",
+          "category": "strength",
+          "spot": "Salle de sport",
+          "durationMin": 55,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 4,
+          "zone": "Z1",
+          "summary": "Séance haut du corps complète suivie de 25 min d'endurance douce.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Haut du corps",
+              "text": "Tractions 3 × 10 + Développé 3 × 10 + Rowing 3 × 12 + Épaules 3 × 10 + Pallof Press 3 × 10/côté.",
+              "timerSec": 90
+            },
+            {
+              "id": "b2",
+              "phase": "Cardio récup",
+              "text": "25 min elliptique ou tapis marche lente très facile."
+            }
+          ]
+        },
+        {
+          "id": "s3-d7",
+          "dayShort": "JEU",
+          "dayNum": "21",
+          "dateLabel": "21 JAN",
+          "title": "Endurance Fondamentale — Sentier facile",
+          "category": "trail",
+          "spot": "Parc de la Trinité / Sentier roulant",
+          "durationMin": 40,
+          "distanceKm": 5,
+          "elevM": 0,
+          "targetPE": 3,
+          "zone": "Z2",
+          "summary": "Volume aérobie facile pour conclure la semaine de charge.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Endurance continue",
+              "text": "40 min à allure endurance {{Z2}} très relâché."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "number": 4,
+      "label": "S4",
+      "dates": "22 – 28 janv. 2027",
+      "title": "Décharge & Assimilation",
+      "badge": "Décharge -32%",
+      "targetKm": 13.5,
+      "targetElev": 200,
+      "focusNote": "Absorber les 3 premières semaines, régénérer les tendons et calibrer la montre GPS sur un Demi-Cooper si reçue.",
+      "zoneDistribution": [
+        45,
+        50,
+        3,
+        2,
+        0
+      ],
+      "sessions": [
+        {
+          "id": "s4-d1",
+          "dayShort": "VEN",
+          "dayNum": "22",
+          "dateLabel": "22 JAN",
+          "title": "Mobilité douce & Étirements actifs",
+          "category": "recovery",
+          "spot": "Domicile",
+          "durationMin": 20,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 2,
+          "zone": "Z1",
+          "summary": "Relâchement musculaire complet avant la sortie plaisir.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Relâchement",
+              "text": "20 min respiration profonde, mobilité hanches/dos et étirements doux sans forcer."
+            }
+          ]
+        },
+        {
+          "id": "s4-d2",
+          "dayShort": "SAM",
+          "dayNum": "23",
+          "dateLabel": "23 JAN",
+          "title": "Sortie Trail Plaisir — Le Brûlé",
+          "category": "trail",
+          "isLongRun": true,
+          "spot": "Le Brûlé · Fraîcheur des Hauts",
+          "durationMin": 60,
+          "distanceKm": 6.5,
+          "elevM": 180,
+          "targetPE": 4,
+          "zone": "Z2",
+          "summary": "Sortie plus courte au frais pour retrouver du jus et savourer le terrain.",
+          "gutSpec": {
+            "phase": "Décharge · Hydratation simple",
+            "waterTarget": "500 ml/h",
+            "carbsTarget": "Eau + électrolytes (sortie ≤ 1h)",
+            "interval": "Toutes les 15–20 min"
+          },
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Trail plaisir",
+              "text": "60 min à allure endurance {{Z2}}, zéro pression. Profiter de la fraîcheur forestière."
+            }
+          ]
+        },
+        {
+          "id": "s4-d3",
+          "dayShort": "DIM",
+          "dayNum": "24",
+          "dateLabel": "24 JAN",
+          "title": "Repos Complet (OFF)",
+          "category": "recovery",
+          "isOff": true,
+          "spot": "Récupération totale",
+          "durationMin": 0,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 1,
+          "zone": "Z1",
+          "summary": "Repos complet.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "OFF",
+              "text": "Récupération mentale et physique complète."
+            }
+          ]
+        },
+        {
+          "id": "s4-d4",
+          "dayShort": "LUN",
+          "dayNum": "25",
+          "dateLabel": "25 JAN",
+          "title": "Renfo Bas du corps allégé",
+          "category": "strength",
+          "spot": "Salle de sport · Décharge",
+          "durationMin": 35,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 5,
+          "zone": "Z1",
+          "summary": "Volume réduit à 2 séries, charges modérées, zéro courbature recherchée.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Entretien tonique",
+              "text": "Squat/Presse 2 × 8 (charge modérée) + Fentes bulgares 2 × 8/jambe + Mollets 2 × 12/jambe.",
+              "timerSec": 90
+            },
+            {
+              "id": "b2",
+              "phase": "Gainage",
+              "text": "2 tours légers : 40s planche + 25s/côté.",
+              "timerSec": 45
+            }
+          ]
+        },
+        {
+          "id": "s4-d5",
+          "dayShort": "MAR",
+          "dayNum": "26",
+          "dateLabel": "26 JAN",
+          "title": "Rappel d'allure (ou Test Demi-Cooper)",
+          "category": "trail",
+          "spot": "Front de mer · Barachois",
+          "durationMin": 30,
+          "distanceKm": 3.5,
+          "elevM": 20,
+          "targetPE": 5,
+          "zone": "Z3",
+          "summary": "Si la montre GPS est reçue : profitez du plat pour faire le Demi-Cooper (6 min) et calibrer vos allures. Sinon : 4 rappels légers.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Échauffement",
+              "text": "15 min à allure récup {{Z1}} sur le plat."
+            },
+            {
+              "id": "b2",
+              "phase": "Option A (Sans GPS)",
+              "text": "4 × 30s dynamique à allure seuil {{Z4}} avec récup 1m30 en trot léger.",
+              "timerSec": 90
+            },
+            {
+              "id": "b3",
+              "phase": "Option B (Avec GPS)",
+              "text": "Test Demi-Cooper : 6 min à allure maximale régulière puis saisir distance & FC max dans Suivi & Zones."
+            },
+            {
+              "id": "b4",
+              "phase": "Retour au calme",
+              "text": "8 min à allure récup {{Z1}}."
+            }
+          ]
+        },
+        {
+          "id": "s4-d6",
+          "dayShort": "MER",
+          "dayNum": "27",
+          "dateLabel": "27 JAN",
+          "title": "Haut du corps léger + Cardio souple",
+          "category": "strength",
+          "spot": "Salle de sport",
+          "durationMin": 40,
+          "distanceKm": 0,
+          "elevM": 0,
+          "targetPE": 3,
+          "zone": "Z1",
+          "summary": "2 séries par exercice en souplesse + 20 min de cardio léger.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Haut du corps allégé",
+              "text": "2 séries × 10 reps (Tirage, Développé, Rowing, Pallof Press).",
+              "timerSec": 60
+            },
+            {
+              "id": "b2",
+              "phase": "Cardio léger",
+              "text": "20 min très facile (aisance respiratoire)."
+            }
+          ]
+        },
+        {
+          "id": "s4-d7",
+          "dayShort": "JEU",
+          "dayNum": "28",
+          "dateLabel": "28 JAN",
+          "title": "Footing relâché fin de bloc",
+          "category": "trail",
+          "spot": "Barachois",
+          "durationMin": 30,
+          "distanceKm": 3.5,
+          "elevM": 0,
+          "targetPE": 3,
+          "zone": "Z1",
+          "summary": "Clôture du 1er bloc de 4 semaines avec des jambes légères.",
+          "blocks": [
+            {
+              "id": "b1",
+              "phase": "Footing relâché",
+              "text": "30 min à allure récup {{Z1}}. Faites le bilan dans Carnet & Sac."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

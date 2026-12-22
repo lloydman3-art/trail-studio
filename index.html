@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Trail Studio — Plan d'entraînement, suivi des allures, charge et carnet terrain pour le Métis Trail 2027 (52 km / 2 600 m D+ à La Réunion).">
+  <meta name="description" content="Trail Studio — Application d'entraînement trail personnalisable par JSON avec comptes locaux et assistant prompt IA.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Trail Studio">
   <meta name="theme-color" id="metaThemeColor" content="#0E1512">
-  <title>Trail Studio — Métis Trail 2027</title>
+  <title>Trail Studio — Entraînement trail personnalisé</title>
   <!-- Favicon SVG & Apple Touch Icon (généré en PNG 180x180 plein carré pour iOS) -->
   <link rel="icon" type="image/svg+xml" id="appFavicon" href="">
   <link rel="apple-touch-icon" sizes="180x180" id="appleTouchIcon" href="">
   <script>
     (function () {
       try {
-        var saved = JSON.parse(localStorage.getItem("trail_studio_metis2027_v1") || "{}").theme;
+        var sess = JSON.parse(localStorage.getItem("trail_studio_session_v1") || "{}");
+        var key = sess.username ? "trail_studio_state_v1_" + String(sess.username).toLowerCase() : "trail_studio_metis2027_v1";
+        var saved = JSON.parse(localStorage.getItem(key) || "{}").theme;
         var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
       } catch (e) {}
@@ -2042,6 +2044,320 @@
         transform: none !important;
       }
     }
+    /* ==========================================================================
+       13. COMPTES LOCAUX, ONBOARDING, IMPORT JSON & GUIDE PROMPT IA
+       ========================================================================== */
+    .account-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px 6px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .account-user {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .account-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-forest);
+      color: var(--accent-lime);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .account-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 112px;
+    }
+
+    .account-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .account-chip {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms var(--ease-smooth), transform 120ms var(--ease-smooth);
+    }
+    .account-chip:hover { background: var(--bg-surface-hover); }
+    .account-chip:active { transform: scale(0.96); }
+    .account-chip.accent {
+      background: var(--accent-lime-soft);
+      border-color: rgba(156, 184, 36, 0.45);
+      color: var(--accent-forest);
+    }
+    [data-theme="dark"] .account-chip.accent {
+      color: var(--accent-lime);
+    }
+    .account-chip.icon-only {
+      width: 28px;
+      padding: 0;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(198, 233, 48, 0.14), transparent 44%),
+        radial-gradient(circle at 86% 84%, rgba(212, 129, 53, 0.14), transparent 46%),
+        var(--bg-page);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .auth-overlay.open { display: grid; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-floating);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .auth-tab {
+      min-height: 38px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 180ms var(--ease-smooth), color 180ms var(--ease-smooth);
+    }
+    .auth-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .auth-error {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: var(--accent-danger-soft);
+      color: var(--accent-danger);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+    }
+    .auth-error.show { display: block; }
+
+    .auth-note {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .onboarding-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .onboarding-option {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background 150ms var(--ease-smooth), border-color 150ms var(--ease-smooth), transform 120ms var(--ease-smooth);
+    }
+    .onboarding-option:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+    .onboarding-option:active { transform: scale(0.98); }
+    .onboarding-option.primary {
+      background: var(--accent-forest);
+      color: var(--text-on-hero);
+      border-color: var(--accent-forest);
+    }
+    .onboarding-option.primary .onboarding-opt-sub {
+      color: var(--text-on-hero-muted);
+    }
+
+    .onboarding-opt-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(198, 233, 48, 0.22);
+      color: var(--accent-lime);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .onboarding-option:not(.primary) .onboarding-opt-icon {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-forest);
+    }
+    [data-theme="dark"] .onboarding-option:not(.primary) .onboarding-opt-icon {
+      color: var(--accent-lime);
+    }
+
+    .onboarding-opt-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      line-height: 1.25;
+    }
+    .onboarding-opt-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 460px;
+      max-height: min(88vh, 720px);
+      overflow-y: auto;
+    }
+
+    .import-dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 150ms var(--ease-smooth), border-color 150ms var(--ease-smooth);
+    }
+    .import-dropzone:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--accent-forest);
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.48;
+      resize: vertical;
+      white-space: pre;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.79rem;
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+    .step-item strong { color: var(--text-primary); }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-lime-soft);
+      color: var(--accent-forest);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.72rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    [data-theme="dark"] .step-num {
+      color: var(--accent-lime);
+    }
   </style>
 </head>
 <body class="splash-active splash-lock">
@@ -2058,7 +2374,7 @@
 
     <div class="splash-top-meta">
       <span class="splash-top-dot" aria-hidden="true"></span>
-      <span>Sainte-Clotilde · 974</span>
+      <span id="splashTopMetaText">Trail Studio · Personnalisable</span>
     </div>
 
     <div class="splash-center">
@@ -2127,7 +2443,7 @@
 
       <div class="splash-brand">
         <h1 class="splash-title">Trail Studio</h1>
-        <p class="splash-sub">Métis Trail 2027 · 52 km</p>
+        <p class="splash-sub" id="splashSubText">Votre plan trail · JSON</p>
       </div>
     </div>
 
@@ -2224,12 +2540,12 @@
         </div>
         <div style="min-width:0;">
           <div class="brand-name">Trail Studio</div>
-          <div class="brand-sub">Métis Trail 2027 · 974</div>
+          <div class="brand-sub" id="headerBrandSub">Métis Trail 2027 · 974</div>
         </div>
       </div>
 
       <div class="header-actions">
-        <span class="countdown-pill tabular" title="17 octobre 2027">
+        <span class="countdown-pill tabular" id="headerCountdownPill" title="Objectif">
           <span class="countdown-dot" aria-hidden="true"></span>
           <span id="headerCountdown">J-301</span>
         </span>
@@ -2246,6 +2562,27 @@
         </button>
       </div>
     </header>
+
+    <!-- BARRE COMPTE & ACTIONS RAPIDES (IMPORT JSON / PROMPT IA / DÉCONNEXION) -->
+    <div class="account-strip" id="accountStrip" aria-label="Compte et personnalisation JSON">
+      <div class="account-user">
+        <span class="account-avatar" id="accountAvatar">?</span>
+        <span class="account-name" id="accountNameLabel">Invité</span>
+      </div>
+      <div class="account-actions">
+        <button type="button" class="account-chip accent" id="headerAiPromptBtn" title="Guide & prompt IA pour créer son JSON">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+          <span>Prompt IA</span>
+        </button>
+        <button type="button" class="account-chip" id="headerImportJsonBtn" title="Importer un programme JSON">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Importer</span>
+        </button>
+        <button type="button" class="account-chip icon-only" id="headerLogoutBtn" aria-label="Se déconnecter" title="Se déconnecter">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
 
     <!-- SÉLECTEUR DE SEMAINE COLLANT (S1 À S4 AVEC COMPTEUR INTÉGRÉ) -->
     <div class="week-bar-sticky">
@@ -2472,12 +2809,12 @@
           </div>
         </article>
 
-        <!-- 4. Horizon Métis Trail 2027 (4 Macrocycles) -->
+        <!-- 4. Horizon Objectif (Macrocycles) -->
         <article class="card stagger-item" style="--i:3;">
           <div class="card-head" style="margin-bottom:8px;">
             <div>
-              <span class="eyebrow">17 octobre 2027 · Sainte-Clotilde / 974</span>
-              <h2 class="card-title">Cap Métis Trail · 43 Semaines</h2>
+              <span class="eyebrow" id="horizonEyebrow">17 octobre 2027 · Sainte-Clotilde / 974</span>
+              <h2 class="card-title" id="horizonTitle">Cap Métis Trail · 43 Semaines</h2>
             </div>
             <span class="pill-tag lime-soft tabular" id="blockProgressPct">0%</span>
           </div>
@@ -2487,7 +2824,7 @@
           </div>
           <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-secondary);margin-top:5px;">
             <span id="blockProgressLabel">Bloc S1–S4 · 0 / 28 séances</span>
-            <span>Sans bâtons</span>
+            <span id="polesLabel">Sans bâtons</span>
           </div>
 
           <div class="macro-timeline" id="macroGrid"></div>
@@ -2495,7 +2832,7 @@
       </section>
 
       <!-- ====================================================================
-           ONGLET 3 : CARNET & SAC (HISTORIQUE, SAC TRAIL 974, SAUVEGARDE)
+           ONGLET 3 : CARNET & SAC (HISTORIQUE, SAC TRAIL, SAUVEGARDE & PROGRAMME)
            ==================================================================== -->
       <section class="view-section" id="view-journal">
         <!-- Bilan cumulé + Historique -->
@@ -2522,14 +2859,14 @@
             <div class="kpi-cell">
               <span class="eyebrow">Validées</span>
               <div class="kpi-big tabular" id="cumulSessVal">0</div>
-              <span class="kpi-sub">sur 28</span>
+              <span class="kpi-sub" id="cumulSessTotalLabel">sur 28</span>
             </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:8px;" id="journalEntriesList"></div>
         </article>
 
-        <!-- Check-list Sac Sortie Longue 974 -->
+        <!-- Check-list Sac Sortie Longue -->
         <article class="card stagger-item" style="--i:1;">
           <div class="card-head">
             <div>
@@ -2544,27 +2881,50 @@
 
           <div style="display:flex;flex-direction:column;gap:6px;" id="gearChecklistGrid"></div>
 
-          <div class="golden-rules">
+          <div class="golden-rules" id="goldenRulesBox">
             <strong>Règles d'or Métis Trail 2027</strong>
             <span>• <strong>Zéro bâtons :</strong> marche active mains sur les cuisses dès que la pente dépasse 10 %.</span>
             <span>• <strong>Zéro AINS :</strong> jamais d'anti-inflammatoire (ibuprofène) autour d'une sortie trail.</span>
           </div>
         </article>
 
-        <!-- Sauvegarde JSON -->
+        <!-- Programme personnalisé (JSON & Prompt IA) -->
         <article class="card stagger-item" style="--i:2;">
           <div class="card-head" style="margin-bottom:6px;">
             <div>
-              <span class="eyebrow">Stockage local iPhone</span>
-              <h2 class="card-title">Sauvegarde</h2>
+              <span class="eyebrow">Mon compte · <span id="journalAccountLabel">Invité</span></span>
+              <h2 class="card-title">Programme JSON &amp; IA</h2>
             </div>
           </div>
           <p style="margin:0 0 12px;font-size:0.78rem;color:var(--text-secondary);">
-            Vos données restent sur votre appareil. Exportez une copie JSON pour sauvegarder ou transférer votre progression.
+            Générez votre plan sur mesure avec une IA (ChatGPT, Gemini, Claude) grâce au prompt prêt à copier, puis importez le JSON pour mettre à jour toute l'application.
           </p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <button type="button" class="btn-subtle" id="journalExportBtn">Exporter JSON</button>
-            <button type="button" class="btn-subtle" id="journalImportBtn">Importer JSON</button>
+            <button type="button" class="btn-forest" id="journalOpenImportProgramBtn">Importer mon JSON</button>
+            <button type="button" class="btn-subtle" id="journalOpenAiPromptBtn">Prompt IA</button>
+          </div>
+          <button type="button" class="btn-subtle" id="journalExportProgramBtn" style="width:100%;margin-bottom:8px;">
+            Exporter mon programme (.json)
+          </button>
+          <button type="button" class="btn-subtle" id="journalLogoutBtn" style="width:100%;">
+            Changer de compte / Déconnexion
+          </button>
+        </article>
+
+        <!-- Sauvegarde Carnet -->
+        <article class="card stagger-item" style="--i:3;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div>
+              <span class="eyebrow">Stockage local appareil</span>
+              <h2 class="card-title">Sauvegarde progression</h2>
+            </div>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.78rem;color:var(--text-secondary);">
+            Vos séances cochées, chronos, DOMS et réglages GPS restent sur votre appareil. Exportez une copie JSON pour sauvegarder votre carnet.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <button type="button" class="btn-subtle" id="journalExportBtn">Exporter carnet</button>
+            <button type="button" class="btn-subtle" id="journalImportBtn">Importer carnet</button>
           </div>
           <input type="file" id="importFileInput" accept="application/json,.json" class="sr-only">
           <button type="button" class="btn-subtle" id="resetDataBtn" style="width:100%;color:var(--accent-danger);border-color:var(--accent-danger-soft);">
@@ -2694,6 +3054,178 @@
     </div>
   </div>
 
+  <!-- Écran Connexion / Création de compte -->
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true" style="width:46px;height:46px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <rect x="0" y="0" width="512" height="512" rx="114" fill="#173F2D"/>
+            <polygon points="256,246 -10,246 -10,199" fill="#C6E930"/>
+            <polygon points="256,246 229,-10 283,-10" fill="#C6E930"/>
+            <polygon points="256,246 522,199 522,246" fill="#C6E930"/>
+            <polygon points="256,244 522,520 -10,520" fill="#D48135"/>
+            <polygon points="256,244 274,306 254,358 288,430 266,520 522,520" fill="#9B3E2E"/>
+            <path d="M 251,264 C 242,292 214,312 222,336 C 230,360 272,374 264,404 C 256,434 188,452 174,520 L 216,520 C 228,464 282,442 288,406 C 294,370 246,352 240,334 C 234,316 250,294 256,266 Z" fill="#F3F0E8"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="display-title" id="authHeading" style="font-size:1.55rem;line-height:1;">Trail Studio</h2>
+          <p style="margin:2px 0 0;font-size:0.78rem;color:var(--text-secondary);">Votre plan trail personnalisé par JSON</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="authTabLogin" role="tab" aria-selected="true">Connexion</button>
+        <button type="button" class="auth-tab" id="authTabRegister" role="tab" aria-selected="false">Créer un compte</button>
+      </div>
+
+      <div class="auth-error" id="authErrorBox" role="alert"></div>
+
+      <form class="auth-form" id="authForm" autocomplete="on">
+        <div class="field-group">
+          <label class="field-label" for="authUsername">Nom d'utilisateur</label>
+          <input type="text" class="field-input" id="authUsername" placeholder="Ex. Lloyd" autocomplete="username" required minlength="2">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="authPassword">Mot de passe</label>
+          <input type="password" class="field-input" id="authPassword" placeholder="••••••••" autocomplete="current-password" required minlength="4">
+        </div>
+        <div class="field-group" id="authConfirmGroup" style="display:none;">
+          <label class="field-label" for="authPasswordConfirm">Confirmer le mot de passe</label>
+          <input type="password" class="field-input" id="authPasswordConfirm" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-forest" id="authSubmitBtn" style="margin-top:4px;min-height:46px;width:100%;">
+          Se connecter
+        </button>
+      </form>
+
+      <p class="auth-note">
+        Comptes stockés localement sur cet appareil (mot de passe chiffré SHA-256). Chaque utilisateur possède son propre programme et sa progression.
+      </p>
+    </div>
+  </div>
+
+  <!-- Écran Onboarding (nouveau compte sans programme) -->
+  <div class="auth-overlay" id="onboardingOverlay" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+    <div class="auth-card">
+      <div>
+        <span class="eyebrow">Bienvenue <span id="onboardingUsername"></span></span>
+        <h2 class="display-title" id="onboardingTitle" style="font-size:1.5rem;margin-top:2px;">Chargez votre entraînement</h2>
+        <p style="margin:6px 0 0;font-size:0.8rem;color:var(--text-secondary);line-height:1.42;">
+          Votre compte est prêt ! Choisissez comment configurer votre application dès maintenant :
+        </p>
+      </div>
+
+      <div class="onboarding-options">
+        <button type="button" class="onboarding-option primary" id="onboardImportBtn">
+          <span class="onboarding-opt-icon">↓</span>
+          <span>
+            <span class="onboarding-opt-title">Importer mon JSON</span>
+            <span class="onboarding-opt-sub" style="display:block;">Déposez un fichier .json ou collez le texte généré par votre IA.</span>
+          </span>
+        </button>
+
+        <button type="button" class="onboarding-option" id="onboardAiPromptBtn">
+          <span class="onboarding-opt-icon">✦</span>
+          <span>
+            <span class="onboarding-opt-title">Comment créer mon JSON avec une IA</span>
+            <span class="onboarding-opt-sub" style="display:block;">Copiez le prompt prêt à l'emploi pour ChatGPT, Gemini ou Claude.</span>
+          </span>
+        </button>
+
+        <button type="button" class="onboarding-option" id="onboardLoadExampleBtn">
+          <span class="onboarding-opt-icon">▲</span>
+          <span>
+            <span class="onboarding-opt-title">Charger l'exemple (Métis Trail 2027)</span>
+            <span class="onboarding-opt-sub" style="display:block;">Découvrir l'application avec le plan 4 semaines / 52 km à La Réunion.</span>
+          </span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-subtle" id="onboardLogoutBtn" style="width:100%;">
+        Changer de compte
+      </button>
+    </div>
+  </div>
+
+  <!-- Modale Import de programme JSON -->
+  <div class="modal-backdrop" id="importProgramModal" role="dialog" aria-modal="true" aria-labelledby="importProgramTitle">
+    <div class="modal-card modal-wide">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <span class="eyebrow">Personnalisation</span>
+          <h3 class="display-title" id="importProgramTitle" style="font-size:1.4rem;">Importer mon programme JSON</h3>
+        </div>
+        <button type="button" class="account-chip icon-only" id="closeImportProgramBtn" aria-label="Fermer">✕</button>
+      </div>
+
+      <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);line-height:1.4;">
+        Importez un fichier <code>.json</code> ou collez directement le JSON généré par votre IA. Toute l'interface (objectif, semaines, séances, zones, sac et règles d'or) se mettra à jour.
+      </p>
+
+      <label class="import-dropzone" for="importProgramFileInput">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Choisir un fichier .json</span>
+      </label>
+      <input type="file" id="importProgramFileInput" accept=".json,application/json" class="sr-only">
+
+      <div class="field-group">
+        <label class="field-label" for="importProgramTextarea">Ou coller le JSON ici</label>
+        <textarea class="prompt-textarea" id="importProgramTextarea" placeholder='{ "athlete": { "goalName": "Mon Trail", ... }, "weeks": [ ... ] }' style="min-height:160px;"></textarea>
+      </div>
+
+      <div class="auth-error" id="importProgramError" role="alert"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-subtle" id="importModalOpenAiBtn">Besoin du prompt IA ?</button>
+        <button type="button" class="btn-forest" id="applyImportProgramBtn">Mettre à jour l'app</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Guide & Prompt IA -->
+  <div class="modal-backdrop" id="aiPromptModal" role="dialog" aria-modal="true" aria-labelledby="aiPromptTitle">
+    <div class="modal-card modal-wide">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div>
+          <span class="eyebrow">Assistant JSON</span>
+          <h3 class="display-title" id="aiPromptTitle" style="font-size:1.4rem;">Comment créer mon JSON avec une IA</h3>
+        </div>
+        <button type="button" class="account-chip icon-only" id="closeAiPromptBtn" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="step-list">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <span>Cliquez sur <strong>Copier le prompt</strong> ci-dessous.</span>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <span>Collez-le dans <strong>ChatGPT, Gemini ou Claude</strong> (après ou en même temps que votre discussion d'entraînement). Indiquez votre course, date, distance, D+, VMA et jours dispos.</span>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <span>Copiez le JSON renvoyé par l'IA, puis cliquez sur <strong>Importer mon JSON</strong> pour mettre à jour toute l'application.</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-forest" id="copyAiPromptBtn" style="width:100%;min-height:44px;">
+        Copier le prompt IA
+      </button>
+
+      <div class="field-group">
+        <label class="field-label" for="aiPromptTextarea">Prompt complet (format Trail Studio JSON v1)</label>
+        <textarea class="prompt-textarea" id="aiPromptTextarea" readonly></textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-subtle" id="aiModalCloseBtn">Fermer</button>
+        <button type="button" class="btn-primary" id="aiModalGoImportBtn">Importer mon JSON →</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ========================================================================
        0. ICÔNES APP (FAVICON SVG + APPLE-TOUCH-ICON PNG 180x180 POUR IPHONE 13)
@@ -2799,12 +3331,16 @@
     }
 
     /* ========================================================================
-       1. DONNÉES D'ENTRAÎNEMENT — MÉTIS TRAIL 2027 (S1 À S4)
+       1. DONNÉES D'ENTRAÎNEMENT PAR DÉFAUT — MÉTIS TRAIL 2027 (EXEMPLE S1 À S4)
        ======================================================================== */
-    const TRAINING_DATA = {
+    const DEFAULT_TRAINING_DATA = {
+      schemaVersion: 1,
       athlete: {
         location: "Sainte-Clotilde (Saint-Denis, 974)",
         goalName: "Métis Trail 2027",
+        subtitle: "Métis Trail 2027 · 974",
+        horizonTitle: "Cap Métis Trail · 43 Semaines",
+        blockLabel: "Bloc S1–S4",
         goalDate: "2027-10-17",
         goalDistanceKm: 52,
         goalElevM: 2600,
@@ -2812,6 +3348,10 @@
         polesAllowed: false,
         estimatedVma: 12.2
       },
+      goldenRules: [
+        "Zéro bâtons : marche active mains sur les cuisses dès que la pente dépasse 10 %.",
+        "Zéro AINS : jamais d'anti-inflammatoire (ibuprofène) autour d'une sortie trail."
+      ],
       feelingsScale: [
         { val: 2, label: "Très facile" },
         { val: 4, label: "Facile" },
@@ -3188,9 +3728,15 @@
     };
 
     /* ========================================================================
-       2. ÉTAT LOCAL & COMPATIBILITÉ LOCALSTORAGE (MÊME CLÉ V1)
+       2. COMPTES LOCAUX, ÉTAT PAR UTILISATEUR & IMPORT JSON / PROMPT IA
        ======================================================================== */
-    const STORAGE_KEY = "trail_studio_metis2027_v1";
+    const ACCOUNTS_KEY = "trail_studio_accounts_v1";
+    const SESSION_KEY = "trail_studio_session_v1";
+    const LEGACY_STORAGE_KEY = "trail_studio_metis2027_v1";
+
+    let TRAINING_DATA = cloneObj(DEFAULT_TRAINING_DATA);
+    let currentUsername = null;
+    let authMode = "login";
 
     const DEFAULT_STATE = {
       theme: null,
@@ -3211,9 +3757,6 @@
       }
     };
 
-    let state = loadState();
-    let prevAnimNums = { km: 0, elev: 0 };
-
     function cloneObj(obj) {
       return JSON.parse(JSON.stringify(obj));
     }
@@ -3223,9 +3766,81 @@
       return "program";
     }
 
-    function loadState() {
+    function getUserKey(username) {
+      return String(username || "").trim().toLowerCase();
+    }
+
+    function getUserStateStorageKey(username) {
+      const k = getUserKey(username);
+      return k ? `trail_studio_state_v1_${k}` : LEGACY_STORAGE_KEY;
+    }
+
+    function loadAccounts() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      try {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      } catch (e) {}
+    }
+
+    function getSessionUsername() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.username ? String(parsed.username) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSessionUsername(username) {
+      try {
+        if (username) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ username }));
+        } else {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    async function hashPassword(password) {
+      const input = `trail_studio_salt_v1::${password}`;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(input);
+          const buf = await window.crypto.subtle.digest("SHA-256", enc);
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {}
+      // Repli déterministe si crypto.subtle est indisponible (origine non sécurisée)
+      let h1 = 0xdeadbeef ^ input.length;
+      let h2 = 0x41c6ce57 ^ input.length;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return `fb_${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
+    }
+
+    let state = loadState();
+    let prevAnimNums = { km: 0, elev: 0 };
+
+    function loadState(usernameOverride) {
+      try {
+        const key = getUserStateStorageKey(usernameOverride !== undefined ? usernameOverride : currentUsername);
+        const raw = localStorage.getItem(key);
         if (!raw) return cloneObj(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
@@ -3241,8 +3856,465 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const key = getUserStateStorageKey(currentUsername);
+        localStorage.setItem(key, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function migrateLegacyStateIfAvailable(username) {
+      try {
+        const userStateKey = getUserStateStorageKey(username);
+        if (localStorage.getItem(userStateKey)) return false;
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!legacyRaw) return false;
+        localStorage.setItem(userStateKey, legacyRaw);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function slugifyFilename(text) {
+      return String(text || "programme")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "programme";
+    }
+
+    function formatGoalDateFr(isoDate) {
+      if (!isoDate) return "";
+      const d = new Date(isoDate + "T06:00:00");
+      if (isNaN(d.getTime())) return String(isoDate);
+      return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function normalizeAndValidateTrainingData(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        throw new Error("Le JSON doit être un objet contenant au minimum « athlete » et « weeks ».");
+      }
+      if (!raw.athlete || typeof raw.athlete !== "object" || !String(raw.athlete.goalName || "").trim()) {
+        throw new Error("Champ manquant : athlete.goalName (nom de votre course ou objectif).");
+      }
+      if (!Array.isArray(raw.weeks) || raw.weeks.length === 0) {
+        throw new Error("Champ manquant : weeks doit être un tableau contenant au moins 1 semaine.");
+      }
+
+      const weeks = raw.weeks.map((w, wi) => {
+        if (!w || typeof w !== "object") {
+          throw new Error(`La semaine #${wi + 1} n'est pas un objet valide.`);
+        }
+        const id = String(w.id || `S${wi + 1}`).trim();
+        if (!id) {
+          throw new Error(`La semaine #${wi + 1} doit avoir un champ « id ».`);
+        }
+        if (!Array.isArray(w.sessions) || w.sessions.length === 0) {
+          throw new Error(`La semaine « ${id} » doit contenir un tableau « sessions » non vide.`);
+        }
+        const sessions = w.sessions.map((s, si) => {
+          if (!s || typeof s !== "object") {
+            throw new Error(`Séance #${si + 1} invalide dans ${id}.`);
+          }
+          const cat = ["trail", "strength", "recovery"].includes(s.category) ? s.category : "trail";
+          const blocks = Array.isArray(s.blocks) && s.blocks.length > 0
+            ? s.blocks.map((b, bi) => ({
+                id: String(b.id || `b${bi + 1}`),
+                phase: String(b.phase || "Séance"),
+                text: String(b.text || ""),
+                ...(Number(b.timerSec) > 0 ? { timerSec: Number(b.timerSec) } : {})
+              }))
+            : [{ id: "b1", phase: "Séance", text: String(s.summary || "") }];
+
+          return {
+            id: String(s.id || `${id.toLowerCase()}-d${si + 1}`),
+            dayShort: String(s.dayShort || `J${si + 1}`).slice(0, 4).toUpperCase(),
+            dayNum: String(s.dayNum || String(si + 1).padStart(2, "0")),
+            dateLabel: String(s.dateLabel || s.dayShort || `J${si + 1}`),
+            title: String(s.title || `Séance ${si + 1}`),
+            category: cat,
+            isLongRun: !!s.isLongRun,
+            isOff: !!s.isOff,
+            spot: String(s.spot || ""),
+            durationMin: Number(s.durationMin) || 0,
+            distanceKm: Number(s.distanceKm) || 0,
+            elevM: Number(s.elevM) || 0,
+            targetPE: Math.min(10, Math.max(1, Number(s.targetPE) || 4)),
+            zone: ["Z1", "Z2", "Z3", "Z4", "Z5"].includes(s.zone) ? s.zone : "Z2",
+            summary: String(s.summary || ""),
+            ...(s.gutSpec && typeof s.gutSpec === "object" ? { gutSpec: s.gutSpec } : {}),
+            blocks
+          };
+        });
+
+        const totalKm = sessions.reduce((sum, s) => sum + (s.distanceKm || 0), 0);
+        const totalElev = sessions.reduce((sum, s) => sum + (s.elevM || 0), 0);
+        return {
+          id,
+          number: Number(w.number) || (wi + 1),
+          label: String(w.label || id),
+          dates: String(w.dates || `Semaine ${wi + 1}`),
+          title: String(w.title || `Semaine ${wi + 1}`),
+          badge: String(w.badge || ""),
+          targetKm: Number(w.targetKm) || Number(totalKm.toFixed(1)),
+          targetElev: Number(w.targetElev) || Math.round(totalElev),
+          focusNote: String(w.focusNote || ""),
+          zoneDistribution: Array.isArray(w.zoneDistribution) && w.zoneDistribution.length === 5
+            ? w.zoneDistribution.map(n => Number(n) || 0)
+            : [30, 55, 10, 5, 0],
+          sessions
+        };
+      });
+
+      const goalName = String(raw.athlete.goalName).trim();
+      const goalDate = String(raw.athlete.goalDate || new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10));
+      const location = String(raw.athlete.location || "Mon terrain");
+      const firstLabel = weeks[0].label;
+      const lastLabel = weeks[weeks.length - 1].label;
+
+      const normalized = {
+        schemaVersion: 1,
+        athlete: {
+          location,
+          goalName,
+          subtitle: String(raw.athlete.subtitle || `${goalName}${location ? " · " + location.split("(")[0].trim() : ""}`),
+          horizonTitle: String(raw.athlete.horizonTitle || `Cap ${goalName}`),
+          blockLabel: String(raw.athlete.blockLabel || `Bloc ${firstLabel}–${lastLabel}`),
+          goalDate,
+          goalDistanceKm: Number(raw.athlete.goalDistanceKm) || 0,
+          goalElevM: Number(raw.athlete.goalElevM) || 0,
+          startDate: String(raw.athlete.startDate || new Date().toISOString().slice(0, 10)),
+          polesAllowed: typeof raw.athlete.polesAllowed === "boolean" ? raw.athlete.polesAllowed : false,
+          estimatedVma: Number(raw.athlete.estimatedVma) > 5 ? Number(raw.athlete.estimatedVma) : 12.2
+        },
+        goldenRules: Array.isArray(raw.goldenRules) && raw.goldenRules.length > 0
+          ? raw.goldenRules.map(r => String(r))
+          : cloneObj(DEFAULT_TRAINING_DATA.goldenRules),
+        feelingsScale: Array.isArray(raw.feelingsScale) && raw.feelingsScale.length > 0
+          ? raw.feelingsScale
+          : cloneObj(DEFAULT_TRAINING_DATA.feelingsScale),
+        zonesSpec: Array.isArray(raw.zonesSpec) && raw.zonesSpec.length === 5
+          ? raw.zonesSpec
+          : cloneObj(DEFAULT_TRAINING_DATA.zonesSpec),
+        macrocycles: Array.isArray(raw.macrocycles) && raw.macrocycles.length > 0
+          ? raw.macrocycles
+          : [{ id: "M1", title: goalName, period: `${firstLabel} → ${lastLabel}`, volume: `${weeks.length} semaine(s)`, current: true }],
+        gearChecklist: Array.isArray(raw.gearChecklist) && raw.gearChecklist.length > 0
+          ? raw.gearChecklist.map((g, i) => ({ id: String(g.id || `g${i + 1}`), text: String(g.text || g) }))
+          : cloneObj(DEFAULT_TRAINING_DATA.gearChecklist),
+        weeks
+      };
+      return normalized;
+    }
+
+    function syncBrandingFromTrainingData() {
+      const a = TRAINING_DATA.athlete || {};
+      const goalName = a.goalName || "Trail Studio";
+      const subtitle = a.subtitle || `${goalName}${a.location ? " · " + a.location.split("(")[0].trim() : ""}`;
+      const distLabel = a.goalDistanceKm ? ` · ${a.goalDistanceKm} km` : "";
+      const dateFr = formatGoalDateFr(a.goalDate);
+
+      document.title = `Trail Studio — ${goalName}`;
+      const metaEl = document.getElementById("splashTopMetaText");
+      if (metaEl) metaEl.textContent = a.location || "Trail Studio";
+      const spSub = document.getElementById("splashSubText");
+      if (spSub) spSub.textContent = `${goalName}${distLabel}`;
+      const brandSub = document.getElementById("headerBrandSub");
+      if (brandSub) brandSub.textContent = subtitle;
+      const cdPill = document.getElementById("headerCountdownPill");
+      if (cdPill) cdPill.setAttribute("title", dateFr || goalName);
+      const hEye = document.getElementById("horizonEyebrow");
+      if (hEye) hEye.textContent = [dateFr, a.location].filter(Boolean).join(" · ") || goalName;
+      const hTitle = document.getElementById("horizonTitle");
+      if (hTitle) hTitle.textContent = a.horizonTitle || `Cap ${goalName}`;
+      const polesEl = document.getElementById("polesLabel");
+      if (polesEl) polesEl.textContent = a.polesAllowed ? "Bâtons autorisés" : "Sans bâtons";
+
+      const rulesBox = document.getElementById("goldenRulesBox");
+      if (rulesBox) {
+        const rules = Array.isArray(TRAINING_DATA.goldenRules) && TRAINING_DATA.goldenRules.length > 0
+          ? TRAINING_DATA.goldenRules
+          : DEFAULT_TRAINING_DATA.goldenRules;
+        const lines = rules.map(rule => {
+          const text = String(rule);
+          const idx = text.indexOf(":");
+          if (idx > 0 && idx < 40) {
+            return `<span>• <strong>${escapeHtml(text.slice(0, idx + 1))}</strong>${escapeHtml(text.slice(idx + 1))}</span>`;
+          }
+          return `<span>• ${escapeHtml(text)}</span>`;
+        }).join("");
+        rulesBox.innerHTML = `<strong>Règles d'or ${escapeHtml(goalName)}</strong>${lines}`;
+      }
+
+      const accName = currentUsername || "Invité";
+      const avatarEl = document.getElementById("accountAvatar");
+      if (avatarEl) avatarEl.textContent = accName.slice(0, 1).toUpperCase();
+      const accLabel = document.getElementById("accountNameLabel");
+      if (accLabel) accLabel.textContent = accName;
+      const jAccLabel = document.getElementById("journalAccountLabel");
+      if (jAccLabel) jAccLabel.textContent = accName;
+    }
+
+    function buildAiPromptText() {
+      const sample = {
+        schemaVersion: 1,
+        athlete: {
+          location: "Chamonix (74)",
+          goalName: "Mon Trail Objectif 2027",
+          subtitle: "Mon Trail · 30 km",
+          horizonTitle: "Cap Mon Trail · 12 Semaines",
+          blockLabel: "Bloc S1–S4",
+          goalDate: "2027-06-20",
+          goalDistanceKm: 30,
+          goalElevM: 1500,
+          startDate: "2027-03-01",
+          polesAllowed: true,
+          estimatedVma: 13.0
+        },
+        goldenRules: [
+          "Endurance d'abord : 80 % du volume en Z1–Z2.",
+          "Zéro AINS : jamais d'anti-inflammatoire autour d'une sortie trail."
+        ],
+        feelingsScale: [
+          { val: 2, label: "Très facile" },
+          { val: 4, label: "Facile" },
+          { val: 6, label: "Modéré" },
+          { val: 8, label: "Soutenu" },
+          { val: 9, label: "Difficile" }
+        ],
+        zonesSpec: [
+          { id: "Z1", shortName: "Récup", name: "Récupération", pctMin: 50, pctMax: 70, vmaMin: 58, vmaMax: 65, color: "#437779", usage: "Échauffement, retour au calme." },
+          { id: "Z2", shortName: "Endur.", name: "Endurance", pctMin: 70, pctMax: 80, vmaMin: 65, vmaMax: 74, color: "#1F6B4A", usage: "Conversation fluide." },
+          { id: "Z3", shortName: "Tempo", name: "Tempo", pctMin: 80, pctMax: 85, vmaMin: 75, vmaMax: 82, color: "#9CB824", usage: "Allure soutenue contrôlée." },
+          { id: "Z4", shortName: "Seuil", name: "Seuil / Côtes", pctMin: 85, pctMax: 92, vmaMin: 83, vmaMax: 90, color: "#D48135", usage: "Côtes et fractions soutenues." },
+          { id: "Z5", shortName: "VMA", name: "VMA / Max", pctMin: 92, pctMax: 100, vmaMin: 95, vmaMax: 105, color: "#BA4A3A", usage: "Répétitions courtes." }
+        ],
+        macrocycles: [
+          { id: "M1", title: "Fondation Aérobie", period: "Mars – Avril · S1 → S4", volume: "20 → 30 km", current: true }
+        ],
+        gearChecklist: [
+          { id: "g1", text: "2 flasques 500 ml (eau + électrolytes)" },
+          { id: "g2", text: "Ravitaillement testé" }
+        ],
+        weeks: [
+          {
+            id: "S1",
+            number: 1,
+            label: "S1",
+            dates: "1 – 7 mars 2027",
+            title: "Reprise & Fondation",
+            badge: "Base",
+            targetKm: 22,
+            targetElev: 450,
+            focusNote: "Installer la régularité en endurance.",
+            zoneDistribution: [35, 55, 5, 5, 0],
+            sessions: [
+              {
+                id: "s1-d1",
+                dayShort: "MAR",
+                dayNum: "02",
+                dateLabel: "02 MAR",
+                title: "Côtes courtes",
+                category: "trail",
+                spot: "Sentier local",
+                durationMin: 40,
+                distanceKm: 5.5,
+                elevM: 120,
+                targetPE: 6,
+                zone: "Z4",
+                summary: "Réveil musculaire en côte.",
+                blocks: [
+                  { id: "b1", phase: "Échauffement", text: "15 min à allure récup {{Z1}}." },
+                  { id: "b2", phase: "Bloc côtes", text: "6 × 30s en côte à allure {{Z4}}. Récup 1m15.", timerSec: 75 },
+                  { id: "b3", phase: "Retour au calme", text: "10 min à allure {{Z1}}." }
+                ]
+              },
+              {
+                id: "s1-d2",
+                dayShort: "SAM",
+                dayNum: "06",
+                dateLabel: "06 MAR",
+                title: "Sortie Longue Trail",
+                category: "trail",
+                isLongRun: true,
+                spot: "Parcours vallonné",
+                durationMin: 80,
+                distanceKm: 10.5,
+                elevM: 330,
+                targetPE: 4,
+                zone: "Z2",
+                summary: "Endurance fondamentale en nature.",
+                gutSpec: { phase: "Phase 1", waterTarget: "500–650 ml/h", carbsTarget: "1 compote", interval: "Gorgée / 15 min" },
+                blocks: [
+                  { id: "b1", phase: "Corps de sortie", text: "80 min en endurance {{Z2}}. Marche active dans les fortes pentes." }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+
+      return [
+        "Tu es un coach de trail expert. Je veux que tu convertisses mon plan d'entraînement personnalisé en un fichier JSON STRICTEMENT valide pour mon application « Trail Studio ».",
+        "",
+        "CONSIGNES IMPORTANTES :",
+        "1. Si je ne t'ai pas encore donné mon profil, demande-moi d'abord : nom de la course/objectif, date, distance (km), D+ (m), lieu, VMA estimée, nombre de séances par semaine et jours disponibles, bâtons autorisés ou non.",
+        "2. Réponds UNIQUEMENT avec le JSON brut (pas de texte avant/après, pas de commentaires //, pas de virgule finale).",
+        "3. Utilise les balises {{Z1}}, {{Z2}}, {{Z3}}, {{Z4}}, {{Z5}} dans le texte des blocs pour que l'application insère automatiquement mes allures calculées.",
+        "4. Les catégories autorisées pour chaque séance sont : \"trail\", \"strength\", \"recovery\".",
+        "5. Utilise \"timerSec\" (en secondes, optionnel) sur les blocs avec récupération pour activer le bouton minuteur dans l'app.",
+        "6. Chaque semaine (\"weeks\") doit avoir des IDs uniques (\"S1\", \"S2\", ...) et chaque séance des IDs uniques (\"s1-d1\", \"s1-d2\", ...).",
+        "",
+        "SCHÉMA EXEMPLE À RESPECTER STRICTEMENT :",
+        JSON.stringify(sample, null, 2)
+      ].join("\n");
+    }
+
+    function openImportProgramModal() {
+      const errBox = document.getElementById("importProgramError");
+      if (errBox) { errBox.textContent = ""; errBox.classList.remove("show"); }
+      document.getElementById("importProgramModal").classList.add("open");
+    }
+
+    function closeImportProgramModal() {
+      document.getElementById("importProgramModal").classList.remove("open");
+    }
+
+    function openAiPromptModal() {
+      const ta = document.getElementById("aiPromptTextarea");
+      if (ta) ta.value = buildAiPromptText();
+      const btn = document.getElementById("copyAiPromptBtn");
+      if (btn) btn.textContent = "Copier le prompt IA";
+      document.getElementById("aiPromptModal").classList.add("open");
+    }
+
+    function closeAiPromptModal() {
+      document.getElementById("aiPromptModal").classList.remove("open");
+    }
+
+    function exportProgramJson() {
+      const blob = new Blob([JSON.stringify(TRAINING_DATA, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slugifyFilename(TRAINING_DATA.athlete.goalName)}-programme.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Programme JSON exporté.");
+    }
+
+    function saveProgramForCurrentUser(normalizedData) {
+      TRAINING_DATA = cloneObj(normalizedData);
+      if (currentUsername) {
+        const accounts = loadAccounts();
+        const k = getUserKey(currentUsername);
+        if (accounts[k]) {
+          accounts[k].trainingData = cloneObj(normalizedData);
+          saveAccounts(accounts);
+        }
+      }
+      if (!TRAINING_DATA.weeks.some(w => w.id === state.activeWeekId)) {
+        state.activeWeekId = TRAINING_DATA.weeks[0].id;
+      }
+      state.expandedSessionId = null;
+      state.openLogSessionId = null;
+      saveState();
+      syncBrandingFromTrainingData();
+      renderAll();
+    }
+
+    function applyImportedProgramText(text) {
+      const errBox = document.getElementById("importProgramError");
+      const showErr = msg => {
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.add("show");
+        }
+      };
+      const cleaned = String(text || "")
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      if (!cleaned) {
+        showErr("Collez un JSON ou sélectionnez un fichier .json avant de valider.");
+        return false;
+      }
+      try {
+        const parsed = JSON.parse(cleaned);
+        const normalized = normalizeAndValidateTrainingData(parsed);
+        saveProgramForCurrentUser(normalized);
+        closeImportProgramModal();
+        document.getElementById("onboardingOverlay").classList.remove("open");
+        document.getElementById("importProgramTextarea").value = "";
+        showToast(`Programme « ${normalized.athlete.goalName} » chargé (${normalized.weeks.length} sem.) !`);
+        return true;
+      } catch (err) {
+        showErr(err && err.message ? err.message : "JSON invalide. Vérifiez la syntaxe renvoyée par votre IA.");
+        return false;
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === "register" ? "register" : "login";
+      const isReg = authMode === "register";
+      document.getElementById("authTabLogin").classList.toggle("active", !isReg);
+      document.getElementById("authTabLogin").setAttribute("aria-selected", String(!isReg));
+      document.getElementById("authTabRegister").classList.toggle("active", isReg);
+      document.getElementById("authTabRegister").setAttribute("aria-selected", String(isReg));
+      document.getElementById("authConfirmGroup").style.display = isReg ? "flex" : "none";
+      document.getElementById("authPasswordConfirm").required = isReg;
+      document.getElementById("authPassword").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
+      document.getElementById("authSubmitBtn").textContent = isReg ? "Créer mon compte" : "Se connecter";
+      const errBox = document.getElementById("authErrorBox");
+      errBox.textContent = "";
+      errBox.classList.remove("show");
+    }
+
+    function showAuthOverlay(mode = "login") {
+      setAuthMode(mode);
+      document.getElementById("onboardingOverlay").classList.remove("open");
+      document.getElementById("authOverlay").classList.add("open");
+    }
+
+    function enterAuthenticatedSession(username) {
+      const accounts = loadAccounts();
+      const k = getUserKey(username);
+      const account = accounts[k];
+      if (!account) {
+        showAuthOverlay("login");
+        return;
+      }
+      currentUsername = account.username;
+      setSessionUsername(currentUsername);
+      state = loadState(currentUsername);
+      document.getElementById("authOverlay").classList.remove("open");
+
+      if (account.trainingData && account.trainingData.weeks && account.trainingData.weeks.length > 0) {
+        TRAINING_DATA = normalizeAndValidateTrainingData(account.trainingData);
+        document.getElementById("onboardingOverlay").classList.remove("open");
+        if (!TRAINING_DATA.weeks.some(w => w.id === state.activeWeekId)) {
+          state.activeWeekId = TRAINING_DATA.weeks[0].id;
+        }
+        applyTheme(state.theme);
+        syncBrandingFromTrainingData();
+        switchTab(state.activeTab || "program");
+      } else {
+        TRAINING_DATA = cloneObj(DEFAULT_TRAINING_DATA);
+        applyTheme(state.theme);
+        syncBrandingFromTrainingData();
+        document.getElementById("onboardingUsername").textContent = currentUsername;
+        document.getElementById("onboardingOverlay").classList.add("open");
+      }
+    }
+
+    function logoutCurrentUser() {
+      currentUsername = null;
+      setSessionUsername(null);
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authPasswordConfirm").value = "";
+      showAuthOverlay("login");
+      showToast("Déconnecté.");
     }
 
     /* ========================================================================
@@ -3515,7 +4587,7 @@
         return `
           <button type="button" class="week-btn ${isActive ? "active" : ""}" data-week="${w.id}" role="tab" aria-selected="${isActive}">
             <span>${w.label}</span>
-            <span class="week-count">${doneInWeek}/7</span>
+            <span class="week-count">${doneInWeek}/${w.sessions.length}</span>
           </button>
         `;
       }).join("");
@@ -3911,7 +4983,7 @@
       document.getElementById("gpsStatusDot").classList.toggle("ready", gps.isCalibratedVma || gps.isCalibratedFc);
       document.getElementById("calibModeEyebrow").textContent = (gps.isCalibratedVma || gps.isCalibratedFc)
         ? "Montre GPS calibrée"
-        : "Estimé · VMA ~12,2 km/h";
+        : `Estimé · VMA ~${fmtDecimal(TRAINING_DATA.athlete.estimatedVma)} km/h`;
       document.getElementById("calibActionPill").textContent = state.calibOpen ? "Fermer ▴" : (gps.isCalibratedVma ? "Calibré ▾" : "Calibrer ▾");
       document.getElementById("calibActionPill").className = "pill-tag " + (gps.isCalibratedVma ? "lime" : "slate");
       document.getElementById("calibDrawer").classList.toggle("open", !!state.calibOpen);
@@ -4012,7 +5084,10 @@
       // 4. Horizon 43 semaines & 4 Macrocycles
       const totals = computeOverallTotals();
       document.getElementById("blockProgressFill").style.width = `${totals.pct}%`;
-      document.getElementById("blockProgressLabel").textContent = `Bloc S1–S4 · ${totals.done} / ${totals.total} séances`;
+      const firstW = TRAINING_DATA.weeks[0]?.label || "S1";
+      const lastW = TRAINING_DATA.weeks[TRAINING_DATA.weeks.length - 1]?.label || firstW;
+      const bLabel = TRAINING_DATA.athlete.blockLabel || `Bloc ${firstW}–${lastW}`;
+      document.getElementById("blockProgressLabel").textContent = `${bLabel} · ${totals.done} / ${totals.total} séances`;
       document.getElementById("blockProgressPct").textContent = `${totals.pct}%`;
 
       document.getElementById("macroGrid").innerHTML = TRAINING_DATA.macrocycles.map(mc => `
@@ -4110,6 +5185,8 @@
       document.getElementById("cumulKmVal").textContent = fmtDecimal(totals.totalKm);
       document.getElementById("cumulElevVal").textContent = String(totals.totalElev);
       document.getElementById("cumulSessVal").textContent = String(totals.done);
+      const cumulTotEl = document.getElementById("cumulSessTotalLabel");
+      if (cumulTotEl) cumulTotEl.textContent = `sur ${totals.total}`;
 
       const entries = [];
       TRAINING_DATA.weeks.forEach(w => {
@@ -4231,7 +5308,8 @@
 
     function exportBackupJson() {
       const payload = {
-        app: "Trail Studio — Métis Trail 2027",
+        app: `Trail Studio — ${TRAINING_DATA.athlete.goalName}`,
+        username: currentUsername || null,
         exportedAt: new Date().toISOString(),
         state
       };
@@ -4239,10 +5317,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `trail-studio-metis2027-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `trail-studio-${slugifyFilename(TRAINING_DATA.athlete.goalName)}-carnet-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Sauvegarde JSON exportée.");
+      showToast("Sauvegarde carnet exportée.");
     }
 
     function handleImportJson(file) {
@@ -4452,17 +5530,17 @@
 
       // Compteur altimétrique synchronisé sur l'assemblage
       if (counter) {
+        const target = Number(TRAINING_DATA.athlete.goalElevM) || 2600;
         if (reduced) {
-          counter.textContent = "2 600";
+          counter.textContent = target.toLocaleString("fr-FR");
         } else {
-          const target = 2600;
           const start = performance.now();
           (function tick(now) {
             const progress = Math.min(1, (now - start) / assemblyMs);
             const eased = 1 - Math.pow(1 - progress, 3);
             counter.textContent = Math.round(eased * target).toLocaleString("fr-FR");
             if (progress < 1) requestAnimationFrame(tick);
-            else counter.textContent = "2 600";
+            else counter.textContent = target.toLocaleString("fr-FR");
           })(start);
         }
       }
@@ -4492,6 +5570,7 @@
     }
 
     function renderAll() {
+      syncBrandingFromTrainingData();
       renderHeaderAndWeeks();
       renderProgramView();
       renderLoadView();
@@ -4502,6 +5581,18 @@
       try {
         setupAppIcons();
         applyTheme(state.theme);
+
+        // Pré-charger le programme du compte actif avant le splash pour afficher le bon D+
+        const bootUser = getSessionUsername();
+        if (bootUser) {
+          const bootAcc = loadAccounts()[getUserKey(bootUser)];
+          if (bootAcc && bootAcc.trainingData && bootAcc.trainingData.weeks && bootAcc.trainingData.weeks.length > 0) {
+            currentUsername = bootAcc.username;
+            TRAINING_DATA = normalizeAndValidateTrainingData(bootAcc.trainingData);
+            state = loadState(currentUsername);
+          }
+        }
+        syncBrandingFromTrainingData();
         runSplashSequence();
 
         document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -4543,7 +5634,7 @@
           state.calibOpen = false;
           saveState();
           renderAll();
-          showToast("Allures estimées rétablies (VMA 12,2 km/h).");
+          showToast(`Allures estimées rétablies (VMA ${fmtDecimal(TRAINING_DATA.athlete.estimatedVma)} km/h).`);
         });
 
         // Check-list Sac Reset
@@ -4637,7 +5728,155 @@
           new ResizeObserver(() => requestAnimationFrame(updateNavSlider)).observe(document.getElementById("mainNav"));
         }
 
-        switchTab(state.activeTab || "program");
+        // =====================================================================
+        // Comptes locaux, Onboarding, Import Programme JSON & Prompt IA
+        // =====================================================================
+        document.getElementById("headerAiPromptBtn").addEventListener("click", openAiPromptModal);
+        document.getElementById("headerImportJsonBtn").addEventListener("click", openImportProgramModal);
+        document.getElementById("headerLogoutBtn").addEventListener("click", logoutCurrentUser);
+        document.getElementById("journalOpenImportProgramBtn").addEventListener("click", openImportProgramModal);
+        document.getElementById("journalOpenAiPromptBtn").addEventListener("click", openAiPromptModal);
+        document.getElementById("journalExportProgramBtn").addEventListener("click", exportProgramJson);
+        document.getElementById("journalLogoutBtn").addEventListener("click", logoutCurrentUser);
+
+        // Auth tabs & form
+        document.getElementById("authTabLogin").addEventListener("click", () => setAuthMode("login"));
+        document.getElementById("authTabRegister").addEventListener("click", () => setAuthMode("register"));
+        document.getElementById("authForm").addEventListener("submit", async e => {
+          e.preventDefault();
+          const errBox = document.getElementById("authErrorBox");
+          const showErr = msg => {
+            errBox.textContent = msg;
+            errBox.classList.add("show");
+          };
+          errBox.classList.remove("show");
+
+          const username = document.getElementById("authUsername").value.trim();
+          const password = document.getElementById("authPassword").value;
+          const confirm = document.getElementById("authPasswordConfirm").value;
+          if (username.length < 2) {
+            showErr("Le nom d'utilisateur doit contenir au moins 2 caractères.");
+            return;
+          }
+          if (password.length < 4) {
+            showErr("Le mot de passe doit contenir au moins 4 caractères.");
+            return;
+          }
+
+          const accounts = loadAccounts();
+          const k = getUserKey(username);
+          const pwHash = await hashPassword(password);
+
+          if (authMode === "register") {
+            if (password !== confirm) {
+              showErr("Les deux mots de passe ne correspondent pas.");
+              return;
+            }
+            if (accounts[k]) {
+              showErr("Ce nom d'utilisateur existe déjà. Passez en mode Connexion.");
+              return;
+            }
+            const isFirstAccount = Object.keys(accounts).length === 0;
+            accounts[k] = {
+              username,
+              passwordHash: pwHash,
+              createdAt: new Date().toISOString(),
+              trainingData: null,
+              isFirstAccount
+            };
+            saveAccounts(accounts);
+            showToast(`Compte « ${username} » créé !`);
+            enterAuthenticatedSession(username);
+          } else {
+            const acc = accounts[k];
+            if (!acc || acc.passwordHash !== pwHash) {
+              showErr("Nom d'utilisateur ou mot de passe incorrect.");
+              return;
+            }
+            showToast(`Bienvenue ${acc.username} !`);
+            enterAuthenticatedSession(acc.username);
+          }
+        });
+
+        // Onboarding
+        document.getElementById("onboardImportBtn").addEventListener("click", openImportProgramModal);
+        document.getElementById("onboardAiPromptBtn").addEventListener("click", openAiPromptModal);
+        document.getElementById("onboardLoadExampleBtn").addEventListener("click", () => {
+          const migrated = currentUsername ? migrateLegacyStateIfAvailable(currentUsername) : false;
+          if (migrated) state = loadState(currentUsername);
+          saveProgramForCurrentUser(DEFAULT_TRAINING_DATA);
+          document.getElementById("onboardingOverlay").classList.remove("open");
+          showToast(migrated
+            ? "Exemple Métis Trail 2027 chargé (progression V1 récupérée) !"
+            : "Exemple Métis Trail 2027 chargé !");
+        });
+        document.getElementById("onboardLogoutBtn").addEventListener("click", logoutCurrentUser);
+
+        // Modale Import Programme JSON
+        const importProgModal = document.getElementById("importProgramModal");
+        document.getElementById("closeImportProgramBtn").addEventListener("click", closeImportProgramModal);
+        importProgModal.addEventListener("click", e => {
+          if (e.target === importProgModal) closeImportProgramModal();
+        });
+        document.getElementById("importProgramFileInput").addEventListener("change", e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById("importProgramTextarea").value = String(reader.result || "");
+            applyImportedProgramText(reader.result);
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+        document.getElementById("applyImportProgramBtn").addEventListener("click", () => {
+          applyImportedProgramText(document.getElementById("importProgramTextarea").value);
+        });
+        document.getElementById("importModalOpenAiBtn").addEventListener("click", () => {
+          closeImportProgramModal();
+          openAiPromptModal();
+        });
+
+        // Modale Guide & Prompt IA
+        const aiModal = document.getElementById("aiPromptModal");
+        document.getElementById("closeAiPromptBtn").addEventListener("click", closeAiPromptModal);
+        document.getElementById("aiModalCloseBtn").addEventListener("click", closeAiPromptModal);
+        aiModal.addEventListener("click", e => {
+          if (e.target === aiModal) closeAiPromptModal();
+        });
+        document.getElementById("aiModalGoImportBtn").addEventListener("click", () => {
+          closeAiPromptModal();
+          openImportProgramModal();
+        });
+        document.getElementById("copyAiPromptBtn").addEventListener("click", async () => {
+          const text = document.getElementById("aiPromptTextarea").value;
+          const btn = document.getElementById("copyAiPromptBtn");
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              copied = true;
+            }
+          } catch (e) {}
+          if (!copied) {
+            const ta = document.getElementById("aiPromptTextarea");
+            ta.focus();
+            ta.select();
+            try { copied = document.execCommand("copy"); } catch (e) {}
+          }
+          btn.textContent = copied ? "Prompt copié ✓" : "Sélectionnez et copiez le texte";
+          showToast(copied ? "Prompt IA copié dans le presse-papiers !" : "Sélectionnez le prompt pour le copier.");
+        });
+
+        // Démarrage : session existante ou écran de connexion
+        const activeUser = getSessionUsername();
+        if (activeUser && loadAccounts()[getUserKey(activeUser)]) {
+          enterAuthenticatedSession(activeUser);
+        } else {
+          switchTab(state.activeTab || "program");
+          const hasAccounts = Object.keys(loadAccounts()).length > 0;
+          showAuthOverlay(hasAccounts ? "login" : "register");
+        }
         updateTimerUI();
       } catch (err) {
         console.error(err);
