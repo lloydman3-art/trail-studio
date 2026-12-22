@@ -24,7 +24,7 @@ Application web mobile-first d'entraînement trail **100 % personnalisable par J
 Exécutez ce SQL dans **Supabase → SQL Editor** :
 
 ```sql
-create table public.user_training (
+create table if not exists public.user_training (
   user_id uuid primary key references auth.users(id) on delete cascade,
   username text,
   training_data jsonb,
@@ -34,9 +34,14 @@ create table public.user_training (
 
 alter table public.user_training enable row level security;
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.user_training to authenticated;
+
+drop policy if exists "Users manage own training" on public.user_training;
 create policy "Users manage own training"
 on public.user_training
 for all
+to authenticated
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 ```

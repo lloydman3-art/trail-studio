@@ -2353,7 +2353,11 @@
       letter-spacing: 0.02em;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: background-color 200ms ease, color 200ms ease;
+      cursor: pointer;
+      transition: background-color 200ms ease, color 200ms ease, opacity 160ms ease;
+    }
+    .sync-badge:hover {
+      opacity: 0.88;
     }
     [data-theme="dark"] .sync-badge {
       color: var(--accent-lime);
@@ -4090,6 +4094,7 @@
     let currentUserHasProgram = false;
     let authMode = "login";
     let cloudSyncTimer = null;
+    let lastCloudSyncError = null;
     let lastCheckedSessionId = null;
     let selectedChartDayIdx = null;
     let prevLoadAnim = { km: 0, elev: 0 };
@@ -4164,7 +4169,7 @@
       }
     }
 
-    function setCloudSyncStatus(mode) {
+    function setCloudSyncStatus(mode, errObj = null) {
       const badge = document.getElementById("cloudSyncBadge");
       const text = document.getElementById("cloudSyncText");
       if (!badge || !text) return;
@@ -4177,16 +4182,30 @@
       if (mode === "syncing") {
         badge.classList.add("is-syncing");
         text.textContent = "Synchro…";
+        badge.title = "Synchronisation avec Supabase en cours…";
       } else if (mode === "error") {
         badge.classList.add("is-error");
-        text.textContent = "Hors-ligne";
+        lastCloudSyncError = errObj || null;
+        const msg = String(errObj && errObj.message ? errObj.message : "").toLowerCase();
+        const isOffline = !navigator.onLine || msg.includes("failed to fetch") || msg.includes("network");
+        if (isOffline) {
+          text.textContent = "Hors-ligne";
+          badge.title = "Mode hors-ligne — cliquer pour réessayer";
+        } else {
+          const code = errObj && errObj.code ? String(errObj.code) : "sync";
+          const detail = errObj && errObj.message ? String(errObj.message) : "erreur inconnue";
+          text.textContent = "Erreur DB";
+          badge.title = `Erreur Supabase (${code}) : ${detail} — cliquer pour réessayer`;
+        }
       } else {
+        lastCloudSyncError = null;
         text.textContent = "Cloud ✓";
+        badge.title = "Synchronisé avec Supabase — cliquer pour forcer la synchro";
       }
     }
 
     async function pushUserTrainingToCloud() {
-      if (!sb || !currentUser) return;
+      if (!sb || !currentUser) return { ok: false, error: null };
       setCloudSyncStatus("syncing");
       try {
         const payload = {
@@ -4199,13 +4218,15 @@
         const { error } = await sb.from("user_training").upsert(payload, { onConflict: "user_id" });
         if (error) {
           console.warn("Supabase sync error:", error.message);
-          setCloudSyncStatus("error");
-        } else {
-          setCloudSyncStatus("synced");
+          setCloudSyncStatus("error", error);
+          return { ok: false, error };
         }
+        setCloudSyncStatus("synced");
+        return { ok: true };
       } catch (e) {
         console.warn("Supabase sync failed:", e);
-        setCloudSyncStatus("error");
+        setCloudSyncStatus("error", e);
+        return { ok: false, error: e };
       }
     }
 
@@ -4738,14 +4759,14 @@
             .maybeSingle();
           if (error) {
             console.warn("Supabase fetch error:", error.message);
-            setCloudSyncStatus("error");
+            setCloudSyncStatus("error", error);
           } else {
             if (data) remoteRow = data;
             setCloudSyncStatus("synced");
           }
         } catch (e) {
           console.warn("Supabase fetch failed:", e);
-          setCloudSyncStatus("error");
+          setCloudSyncStatus("error", e);
         }
       }
 
@@ -6277,6 +6298,34 @@
         document.getElementById("headerAiPromptBtn").addEventListener("click", openAiPromptModal);
         document.getElementById("headerImportJsonBtn").addEventListener("click", openImportProgramModal);
         document.getElementById("headerLogoutBtn").addEventListener("click", logoutCurrentUser);
+        const cloudSyncBadge = document.getElementById("cloudSyncBadge");
+        if (cloudSyncBadge) {
+          cloudSyncBadge.addEventListener("click", async () => {
+            if (!currentUser || !sb) return;
+            const res = await pushUserTrainingToCloud();
+            if (res && res.ok) {
+              showToast("Synchronisé avec Supabase ✓");
+            } else {
+              const err = (res && res.error) || lastCloudSyncError;
+              const code = String(err && err.code ? err.code : "");
+              const msg = String(err && err.message ? err.message : "");
+              const msgLow = msg.toLowerCase();
+              if (code === "42501" || msgLow.includes("permission denied")) {
+                showToast("Permissions Supabase manquantes sur user_training (exécutez le SQL GRANT dans Supabase).");
+              } else if (!navigator.onLine || msgLow.includes("failed to fetch") || msgLow.includes("network")) {
+                showToast("Toujours hors-ligne. Vos données restent sauvegardées localement.");
+              } else {
+                showToast("Erreur synchro Supabase : " + (msg || "réessayez"));
+              }
+            }
+          });
+        }
+        window.addEventListener("online", () => {
+          if (currentUser && sb) pushUserTrainingToCloud();
+        });
+        window.addEventListener("offline", () => {
+          if (currentUser && sb) setCloudSyncStatus("error", { message: "network offline" });
+        });
         document.getElementById("journalOpenImportProgramBtn").addEventListener("click", openImportProgramModal);
         document.getElementById("journalOpenAiPromptBtn").addEventListener("click", openAiPromptModal);
         document.getElementById("journalExportProgramBtn").addEventListener("click", exportProgramJson);
