@@ -9,7 +9,7 @@ Application web mobile-first d'entraînement trail **100 % personnalisable par J
 - **Écran d'accueil (Onboarding)** : à la création d'un compte, 3 options claires sont proposées :
   1. **Importer mon JSON** (fichier `.json` ou copier-coller direct)
   2. **Comment créer mon JSON avec une IA** (guide + prompt prêt à copier en 1 clic)
-  3. **Charger l'exemple (Métis Trail 2027)**
+  3. **Explorer le programme Démo (Trail 30 km)** — plan type générique de 4 semaines (`Trail des Crêtes 30K`, 30 km / 1 500 m D+)
 - **Assistant Prompt IA intégré** : copie en un clic d'un prompt structuré à donner à ChatGPT, Gemini ou Claude afin d'obtenir un JSON strictement compatible avec Trail Studio (incluant les balises dynamiques `{{Z1}}`–`{{Z5}}`).
 - **Import / Export JSON complet** : met à jour instantanément toute l'interface (nom de la course, compte à rebours, lieux, macrocycles, semaines, séances, zones d'allures, sac et règles d'or).
 - **Calibration GPS (Demi-Cooper & FC max)**, calcul des 5 zones, indice de monotonie de Foster, suivi DOMS 24h/48h, minuteur de récupération précis en arrière-plan et mode clair/sombre.
