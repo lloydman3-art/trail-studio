@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Trail Studio — Application d'entraînement trail personnalisable par JSON avec comptes locaux et assistant prompt IA.">
+  <meta name="description" content="Trail Studio — Application d'entraînement trail personnalisable par JSON avec comptes cloud Supabase et assistant prompt IA.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Trail Studio">
@@ -15,14 +15,15 @@
   <script>
     (function () {
       try {
-        var sess = JSON.parse(localStorage.getItem("trail_studio_session_v1") || "{}");
-        var key = sess.username ? "trail_studio_state_v1_" + String(sess.username).toLowerCase() : "trail_studio_metis2027_v1";
+        var lastUid = localStorage.getItem("trail_studio_last_uid_v2") || "";
+        var key = lastUid ? "trail_studio_state_v1_" + lastUid : "trail_studio_metis2027_v1";
         var saved = JSON.parse(localStorage.getItem(key) || "{}").theme;
         var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
       } catch (e) {}
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -3084,12 +3085,16 @@
 
       <form class="auth-form" id="authForm" autocomplete="on">
         <div class="field-group">
-          <label class="field-label" for="authUsername">Nom d'utilisateur</label>
-          <input type="text" class="field-input" id="authUsername" placeholder="Ex. Lloyd" autocomplete="username" required minlength="2">
+          <label class="field-label" for="authEmail">Adresse e-mail</label>
+          <input type="email" class="field-input" id="authEmail" placeholder="vous@exemple.com" autocomplete="email" required>
+        </div>
+        <div class="field-group" id="authUsernameGroup" style="display:none;">
+          <label class="field-label" for="authUsername">Prénom / Pseudo</label>
+          <input type="text" class="field-input" id="authUsername" placeholder="Ex. Lloyd" autocomplete="nickname">
         </div>
         <div class="field-group">
           <label class="field-label" for="authPassword">Mot de passe</label>
-          <input type="password" class="field-input" id="authPassword" placeholder="••••••••" autocomplete="current-password" required minlength="4">
+          <input type="password" class="field-input" id="authPassword" placeholder="6 caractères minimum" autocomplete="current-password" required minlength="6">
         </div>
         <div class="field-group" id="authConfirmGroup" style="display:none;">
           <label class="field-label" for="authPasswordConfirm">Confirmer le mot de passe</label>
@@ -3101,7 +3106,7 @@
       </form>
 
       <p class="auth-note">
-        Comptes stockés localement sur cet appareil (mot de passe chiffré SHA-256). Chaque utilisateur possède son propre programme et sa progression.
+        Comptes sécurisés dans le cloud (Supabase Auth) : votre programme JSON et votre progression sont synchronisés sur tous vos appareils.
       </p>
     </div>
   </div>
@@ -3728,15 +3733,23 @@
     };
 
     /* ========================================================================
-       2. COMPTES LOCAUX, ÉTAT PAR UTILISATEUR & IMPORT JSON / PROMPT IA
+       2. SUPABASE AUTH, SYNCHRO CLOUD & CACHE LOCAL / IMPORT JSON / PROMPT IA
        ======================================================================== */
-    const ACCOUNTS_KEY = "trail_studio_accounts_v1";
-    const SESSION_KEY = "trail_studio_session_v1";
+    const SUPABASE_URL = "https://zgnnnyodzgjjwaqpbzfu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Rc9Q6WFO_79sznTXG-NwNQ_5sgZflfc";
+    const LAST_UID_KEY = "trail_studio_last_uid_v2";
     const LEGACY_STORAGE_KEY = "trail_studio_metis2027_v1";
 
+    const sb = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     let TRAINING_DATA = cloneObj(DEFAULT_TRAINING_DATA);
+    let currentUser = null;
     let currentUsername = null;
+    let currentUserHasProgram = false;
     let authMode = "login";
+    let cloudSyncTimer = null;
 
     const DEFAULT_STATE = {
       theme: null,
@@ -3766,95 +3779,33 @@
       return "program";
     }
 
-    function getUserKey(username) {
-      return String(username || "").trim().toLowerCase();
+    function getUserStateStorageKey(userId) {
+      const id = String(userId || "").trim();
+      return id ? `trail_studio_state_v1_${id}` : LEGACY_STORAGE_KEY;
     }
 
-    function getUserStateStorageKey(username) {
-      const k = getUserKey(username);
-      return k ? `trail_studio_state_v1_${k}` : LEGACY_STORAGE_KEY;
-    }
-
-    function loadAccounts() {
-      try {
-        const raw = localStorage.getItem(ACCOUNTS_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveAccounts(accounts) {
-      try {
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-      } catch (e) {}
-    }
-
-    async function ensureSeededAccounts() {
-      const accounts = loadAccounts();
-      if (!accounts["kyspoo"]) {
-        const pwHash = await hashPassword("adminkyspoo");
-        accounts["kyspoo"] = {
-          username: "kyspoo",
-          passwordHash: pwHash,
-          createdAt: "2026-12-22T00:00:00.000Z",
-          trainingData: cloneObj(DEFAULT_TRAINING_DATA),
-          isFirstAccount: true
-        };
-        saveAccounts(accounts);
-      }
-    }
-
-    function getSessionUsername() {
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed && parsed.username ? String(parsed.username) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function setSessionUsername(username) {
-      try {
-        if (username) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify({ username }));
-        } else {
-          localStorage.removeItem(SESSION_KEY);
-        }
-      } catch (e) {}
-    }
-
-    async function hashPassword(password) {
-      const input = `trail_studio_salt_v1::${password}`;
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const enc = new TextEncoder().encode(input);
-          const buf = await window.crypto.subtle.digest("SHA-256", enc);
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-        }
-      } catch (e) {}
-      // Repli déterministe si crypto.subtle est indisponible (origine non sécurisée)
-      let h1 = 0xdeadbeef ^ input.length;
-      let h2 = 0x41c6ce57 ^ input.length;
-      for (let i = 0; i < input.length; i++) {
-        const ch = input.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return `fb_${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
+    function translateSupabaseAuthError(err) {
+      const msg = String(err && err.message ? err.message : "").toLowerCase();
+      if (!sb) return "Connexion Supabase indisponible. Vérifiez votre connexion internet.";
+      if (msg.includes("invalid login credentials")) return "Adresse e-mail ou mot de passe incorrect.";
+      if (msg.includes("email not confirmed")) return "Veuillez confirmer votre e-mail avant de vous connecter.";
+      if (msg.includes("user already registered") || msg.includes("already been registered")) return "Un compte existe déjà avec cette adresse e-mail.";
+      if (msg.includes("password should be at least")) return "Le mot de passe doit contenir au moins 6 caractères.";
+      if (msg.includes("invalid email") || msg.includes("unable to validate email")) return "Adresse e-mail invalide.";
+      if (msg.includes("rate limit") || msg.includes("too many requests")) return "Trop de tentatives. Patientez quelques instants avant de réessayer.";
+      if (msg.includes("failed to fetch") || msg.includes("network")) return "Impossible de joindre le serveur. Vérifiez votre connexion internet.";
+      return (err && err.message) ? err.message : "Erreur d'authentification. Réessayez.";
     }
 
     let state = loadState();
     let prevAnimNums = { km: 0, elev: 0 };
 
-    function loadState(usernameOverride) {
+    function loadState(userIdOverride) {
       try {
-        const key = getUserStateStorageKey(usernameOverride !== undefined ? usernameOverride : currentUsername);
+        const uid = userIdOverride !== undefined
+          ? userIdOverride
+          : (currentUser ? currentUser.id : (localStorage.getItem(LAST_UID_KEY) || ""));
+        const key = getUserStateStorageKey(uid);
         const raw = localStorage.getItem(key);
         if (!raw) return cloneObj(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
@@ -3869,16 +3820,55 @@
       }
     }
 
-    function saveState() {
+    async function pushUserTrainingToCloud() {
+      if (!sb || !currentUser) return;
       try {
-        const key = getUserStateStorageKey(currentUsername);
-        localStorage.setItem(key, JSON.stringify(state));
-      } catch (e) {}
+        const payload = {
+          user_id: currentUser.id,
+          username: currentUsername || (currentUser.email ? currentUser.email.split("@")[0] : "Athlète"),
+          training_data: currentUserHasProgram ? TRAINING_DATA : null,
+          progress_state: state,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await sb.from("user_training").upsert(payload, { onConflict: "user_id" });
+        if (error) {
+          console.warn("Supabase sync error:", error.message);
+        }
+      } catch (e) {
+        console.warn("Supabase sync failed:", e);
+      }
     }
 
-    function migrateLegacyStateIfAvailable(username) {
+    function syncUserTrainingToCloud(immediate = false) {
+      if (!sb || !currentUser) return;
+      if (cloudSyncTimer) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
+      }
+      if (immediate) {
+        pushUserTrainingToCloud();
+      } else {
+        cloudSyncTimer = setTimeout(() => {
+          cloudSyncTimer = null;
+          pushUserTrainingToCloud();
+        }, 600);
+      }
+    }
+
+    function saveState() {
       try {
-        const userStateKey = getUserStateStorageKey(username);
+        const uid = currentUser ? currentUser.id : (localStorage.getItem(LAST_UID_KEY) || "");
+        const key = getUserStateStorageKey(uid);
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch (e) {}
+      if (currentUser) {
+        syncUserTrainingToCloud(false);
+      }
+    }
+
+    function migrateLegacyStateIfAvailable(userId) {
+      try {
+        const userStateKey = getUserStateStorageKey(userId);
         if (localStorage.getItem(userStateKey)) return false;
         const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
         if (!legacyRaw) return false;
@@ -4220,20 +4210,14 @@
 
     function saveProgramForCurrentUser(normalizedData) {
       TRAINING_DATA = cloneObj(normalizedData);
-      if (currentUsername) {
-        const accounts = loadAccounts();
-        const k = getUserKey(currentUsername);
-        if (accounts[k]) {
-          accounts[k].trainingData = cloneObj(normalizedData);
-          saveAccounts(accounts);
-        }
-      }
+      currentUserHasProgram = true;
       if (!TRAINING_DATA.weeks.some(w => w.id === state.activeWeekId)) {
         state.activeWeekId = TRAINING_DATA.weeks[0].id;
       }
       state.expandedSessionId = null;
       state.openLogSessionId = null;
       saveState();
+      syncUserTrainingToCloud(true);
       syncBrandingFromTrainingData();
       renderAll();
     }
@@ -4262,7 +4246,7 @@
         closeImportProgramModal();
         document.getElementById("onboardingOverlay").classList.remove("open");
         document.getElementById("importProgramTextarea").value = "";
-        showToast(`Programme « ${normalized.athlete.goalName} » chargé (${normalized.weeks.length} sem.) !`);
+        showToast(`Programme « ${normalized.athlete.goalName} » chargé et synchronisé (${normalized.weeks.length} sem.) !`);
         return true;
       } catch (err) {
         showErr(err && err.message ? err.message : "JSON invalide. Vérifiez la syntaxe renvoyée par votre IA.");
@@ -4277,6 +4261,7 @@
       document.getElementById("authTabLogin").setAttribute("aria-selected", String(!isReg));
       document.getElementById("authTabRegister").classList.toggle("active", isReg);
       document.getElementById("authTabRegister").setAttribute("aria-selected", String(isReg));
+      document.getElementById("authUsernameGroup").style.display = isReg ? "flex" : "none";
       document.getElementById("authConfirmGroup").style.display = isReg ? "flex" : "none";
       document.getElementById("authPasswordConfirm").required = isReg;
       document.getElementById("authPassword").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
@@ -4292,21 +4277,60 @@
       document.getElementById("authOverlay").classList.add("open");
     }
 
-    function enterAuthenticatedSession(username) {
-      const accounts = loadAccounts();
-      const k = getUserKey(username);
-      const account = accounts[k];
-      if (!account) {
+    async function enterSupabaseSession(user) {
+      if (!user || !user.id) {
         showAuthOverlay("login");
         return;
       }
-      currentUsername = account.username;
-      setSessionUsername(currentUsername);
-      state = loadState(currentUsername);
+      currentUser = user;
+      try { localStorage.setItem(LAST_UID_KEY, user.id); } catch (e) {}
+
+      const fallbackName = (user.user_metadata && user.user_metadata.username)
+        ? String(user.user_metadata.username).trim()
+        : (user.email ? user.email.split("@")[0] : "Athlète");
+      currentUsername = fallbackName;
+      state = loadState(user.id);
+      currentUserHasProgram = false;
+
+      let remoteRow = null;
+      if (sb) {
+        try {
+          const { data, error } = await sb
+            .from("user_training")
+            .select("username, training_data, progress_state")
+            .eq("user_id", user.id)
+            .maybeSingle();
+          if (error) {
+            console.warn("Supabase fetch error:", error.message);
+          } else if (data) {
+            remoteRow = data;
+          }
+        } catch (e) {
+          console.warn("Supabase fetch failed:", e);
+        }
+      }
+
+      if (remoteRow && remoteRow.username) {
+        currentUsername = String(remoteRow.username).trim() || fallbackName;
+      }
+
+      if (remoteRow && remoteRow.progress_state && typeof remoteRow.progress_state === "object") {
+        state = {
+          ...cloneObj(DEFAULT_STATE),
+          ...remoteRow.progress_state,
+          activeTab: normalizeTab(remoteRow.progress_state.activeTab),
+          gps: { ...DEFAULT_STATE.gps, ...(remoteRow.progress_state.gps || {}) }
+        };
+        try {
+          localStorage.setItem(getUserStateStorageKey(user.id), JSON.stringify(state));
+        } catch (e) {}
+      }
+
       document.getElementById("authOverlay").classList.remove("open");
 
-      if (account.trainingData && account.trainingData.weeks && account.trainingData.weeks.length > 0) {
-        TRAINING_DATA = normalizeAndValidateTrainingData(account.trainingData);
+      if (remoteRow && remoteRow.training_data && Array.isArray(remoteRow.training_data.weeks) && remoteRow.training_data.weeks.length > 0) {
+        TRAINING_DATA = normalizeAndValidateTrainingData(remoteRow.training_data);
+        currentUserHasProgram = true;
         document.getElementById("onboardingOverlay").classList.remove("open");
         if (!TRAINING_DATA.weeks.some(w => w.id === state.activeWeekId)) {
           state.activeWeekId = TRAINING_DATA.weeks[0].id;
@@ -4316,6 +4340,7 @@
         switchTab(state.activeTab || "program");
       } else {
         TRAINING_DATA = cloneObj(DEFAULT_TRAINING_DATA);
+        currentUserHasProgram = false;
         applyTheme(state.theme);
         syncBrandingFromTrainingData();
         document.getElementById("onboardingUsername").textContent = currentUsername;
@@ -4323,9 +4348,18 @@
       }
     }
 
-    function logoutCurrentUser() {
+    async function logoutCurrentUser() {
+      if (cloudSyncTimer) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
+      }
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      currentUser = null;
       currentUsername = null;
-      setSessionUsername(null);
+      currentUserHasProgram = false;
+      try { localStorage.removeItem(LAST_UID_KEY); } catch (e) {}
       document.getElementById("authPassword").value = "";
       document.getElementById("authPasswordConfirm").value = "";
       showAuthOverlay("login");
@@ -5596,18 +5630,6 @@
       try {
         setupAppIcons();
         applyTheme(state.theme);
-        await ensureSeededAccounts();
-
-        // Pré-charger le programme du compte actif avant le splash pour afficher le bon D+
-        const bootUser = getSessionUsername();
-        if (bootUser) {
-          const bootAcc = loadAccounts()[getUserKey(bootUser)];
-          if (bootAcc && bootAcc.trainingData && bootAcc.trainingData.weeks && bootAcc.trainingData.weeks.length > 0) {
-            currentUsername = bootAcc.username;
-            TRAINING_DATA = normalizeAndValidateTrainingData(bootAcc.trainingData);
-            state = loadState(currentUsername);
-          }
-        }
         syncBrandingFromTrainingData();
         runSplashSequence();
 
@@ -5755,62 +5777,82 @@
         document.getElementById("journalExportProgramBtn").addEventListener("click", exportProgramJson);
         document.getElementById("journalLogoutBtn").addEventListener("click", logoutCurrentUser);
 
-        // Auth tabs & form
+        // Auth tabs & form (Supabase Auth)
         document.getElementById("authTabLogin").addEventListener("click", () => setAuthMode("login"));
         document.getElementById("authTabRegister").addEventListener("click", () => setAuthMode("register"));
         document.getElementById("authForm").addEventListener("submit", async e => {
           e.preventDefault();
           const errBox = document.getElementById("authErrorBox");
+          const submitBtn = document.getElementById("authSubmitBtn");
           const showErr = msg => {
             errBox.textContent = msg;
             errBox.classList.add("show");
           };
           errBox.classList.remove("show");
 
+          if (!sb) {
+            showErr("Service d'authentification indisponible. Vérifiez votre connexion internet.");
+            return;
+          }
+
+          const email = document.getElementById("authEmail").value.trim();
           const username = document.getElementById("authUsername").value.trim();
           const password = document.getElementById("authPassword").value;
           const confirm = document.getElementById("authPasswordConfirm").value;
-          if (username.length < 2) {
-            showErr("Le nom d'utilisateur doit contenir au moins 2 caractères.");
+
+          if (!email || !email.includes("@")) {
+            showErr("Veuillez saisir une adresse e-mail valide.");
             return;
           }
-          if (password.length < 4) {
-            showErr("Le mot de passe doit contenir au moins 4 caractères.");
+          if (password.length < 6) {
+            showErr("Le mot de passe doit contenir au moins 6 caractères.");
             return;
           }
 
-          const accounts = loadAccounts();
-          const k = getUserKey(username);
-          const pwHash = await hashPassword(password);
+          const origText = submitBtn.textContent;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Chargement…";
 
-          if (authMode === "register") {
-            if (password !== confirm) {
-              showErr("Les deux mots de passe ne correspondent pas.");
-              return;
+          try {
+            if (authMode === "register") {
+              if (password !== confirm) {
+                showErr("Les deux mots de passe ne correspondent pas.");
+                return;
+              }
+              const displayName = username || email.split("@")[0];
+              const { data, error } = await sb.auth.signUp({
+                email,
+                password,
+                options: { data: { username: displayName } }
+              });
+              if (error) {
+                showErr(translateSupabaseAuthError(error));
+                return;
+              }
+              if (data && data.session && data.user) {
+                showToast(`Compte « ${displayName} » créé !`);
+                await enterSupabaseSession(data.user);
+              } else {
+                setAuthMode("login");
+                showErr("Compte créé ! Vérifiez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.");
+                showToast("Confirmez votre e-mail puis connectez-vous.");
+              }
+            } else {
+              const { data, error } = await sb.auth.signInWithPassword({ email, password });
+              if (error) {
+                showErr(translateSupabaseAuthError(error));
+                return;
+              }
+              if (data && data.user) {
+                await enterSupabaseSession(data.user);
+                showToast(`Bienvenue ${currentUsername} !`);
+              }
             }
-            if (accounts[k]) {
-              showErr("Ce nom d'utilisateur existe déjà. Passez en mode Connexion.");
-              return;
-            }
-            const isFirstAccount = Object.keys(accounts).length === 0;
-            accounts[k] = {
-              username,
-              passwordHash: pwHash,
-              createdAt: new Date().toISOString(),
-              trainingData: null,
-              isFirstAccount
-            };
-            saveAccounts(accounts);
-            showToast(`Compte « ${username} » créé !`);
-            enterAuthenticatedSession(username);
-          } else {
-            const acc = accounts[k];
-            if (!acc || acc.passwordHash !== pwHash) {
-              showErr("Nom d'utilisateur ou mot de passe incorrect.");
-              return;
-            }
-            showToast(`Bienvenue ${acc.username} !`);
-            enterAuthenticatedSession(acc.username);
+          } catch (err) {
+            showErr(translateSupabaseAuthError(err));
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = authMode === "register" ? "Créer mon compte" : "Se connecter";
           }
         });
 
@@ -5818,8 +5860,8 @@
         document.getElementById("onboardImportBtn").addEventListener("click", openImportProgramModal);
         document.getElementById("onboardAiPromptBtn").addEventListener("click", openAiPromptModal);
         document.getElementById("onboardLoadExampleBtn").addEventListener("click", () => {
-          const migrated = currentUsername ? migrateLegacyStateIfAvailable(currentUsername) : false;
-          if (migrated) state = loadState(currentUsername);
+          const migrated = currentUser ? migrateLegacyStateIfAvailable(currentUser.id) : false;
+          if (migrated && currentUser) state = loadState(currentUser.id);
           saveProgramForCurrentUser(DEFAULT_TRAINING_DATA);
           document.getElementById("onboardingOverlay").classList.remove("open");
           showToast(migrated
@@ -5884,14 +5926,23 @@
           showToast(copied ? "Prompt IA copié dans le presse-papiers !" : "Sélectionnez le prompt pour le copier.");
         });
 
-        // Démarrage : session existante ou écran de connexion
-        const activeUser = getSessionUsername();
-        if (activeUser && loadAccounts()[getUserKey(activeUser)]) {
-          enterAuthenticatedSession(activeUser);
+        // Démarrage : session Supabase existante ou écran de connexion
+        if (sb) {
+          try {
+            const { data } = await sb.auth.getSession();
+            if (data && data.session && data.session.user) {
+              await enterSupabaseSession(data.session.user);
+            } else {
+              switchTab(state.activeTab || "program");
+              showAuthOverlay("login");
+            }
+          } catch (e) {
+            switchTab(state.activeTab || "program");
+            showAuthOverlay("login");
+          }
         } else {
           switchTab(state.activeTab || "program");
-          const hasAccounts = Object.keys(loadAccounts()).length > 0;
-          showAuthOverlay(hasAccounts ? "login" : "register");
+          showAuthOverlay("login");
         }
         updateTimerUI();
       } catch (err) {
